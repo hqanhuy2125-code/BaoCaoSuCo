@@ -60,6 +60,11 @@ public final class IncidentListUi {
         addChip(R.id.chip_mgr_assigned, "Đã phân công");
         addChip(R.id.chip_mgr_closed, "Đã đóng");
         if (manager) {
+            // Grouped filters that match the statistics cards (pending / finished).
+            addChip(R.id.chip_mgr_waiting, root.getContext().getString(R.string.filter_waiting));
+            addChip(R.id.chip_mgr_done, root.getContext().getString(R.string.filter_done));
+        }
+        if (manager) {
             sortButton = root.findViewById(R.id.f7_manager_sort);
             updateSortLabel();
             sortButton.setOnClickListener(this::showSortMenu);
@@ -139,6 +144,24 @@ public final class IncidentListUi {
     public void showAll() { filters.check(all); }
     public void showOverdue() { filters.check(R.id.chip_mgr_overdue); }
 
+    /** Selects a filter chip by id (used when the statistics screen opens a filtered list). */
+    public void showFilter(int chipId) {
+        if (filters.findViewById(chipId) != null) filters.check(chipId);
+    }
+
+    /** Shows the overdue count on the chip, e.g. "Quá hạn (3)", from the loaded incidents. */
+    private void updateOverdueBadge(long now) {
+        if (!manager) return;
+        Chip chip = filters.findViewById(R.id.chip_mgr_overdue);
+        if (chip == null) return;
+        int count = 0;
+        for (IncidentSnapshot row : rows) {
+            if (ManagerIncidentCoordinator.isOverdue(row, now)) count++;
+        }
+        chip.setText(count == 0 ? chip.getContext().getString(R.string.filter_overdue)
+                : chip.getContext().getString(R.string.filter_overdue_badge, count));
+    }
+
     public void busy(boolean active) {
         loading.setVisibility(active ? View.VISIBLE : View.GONE);
         if (active) {
@@ -213,6 +236,7 @@ public final class IncidentListUi {
         }
         loaded = false;
         rows = Collections.emptyList();
+        updateOverdueBadge(System.currentTimeMillis());
         adapter.setItems(rows);
         list.setVisibility(View.GONE);
         empty.setVisibility(View.GONE);
@@ -225,6 +249,7 @@ public final class IncidentListUi {
         String query = search.getText().toString().trim().toLowerCase(Locale.ROOT);
         int filter = filters.getCheckedChipId();
         long now = System.currentTimeMillis();
+        updateOverdueBadge(now);
         List<IncidentSnapshot> matching = new ArrayList<>();
         for (IncidentSnapshot row : rows) {
             String description = (row.getTitle() + " " + row.getLocation() + " " + row.getId())
@@ -351,6 +376,12 @@ public final class IncidentListUi {
         if (filter == R.id.chip_mgr_processing || filter == R.id.chip_processing) return "IN_PROGRESS".equals(row.getStatusCode());
         if (filter == R.id.chip_mgr_completed || filter == R.id.chip_completed) return "COMPLETED".equals(row.getStatusCode());
         if (filter == R.id.chip_mgr_closed) return "CLOSED".equals(row.getStatusCode());
+        if (filter == R.id.chip_mgr_waiting) {
+            return "NEW".equals(row.getStatusCode()) || "ASSIGNED".equals(row.getStatusCode());
+        }
+        if (filter == R.id.chip_mgr_done) {
+            return "COMPLETED".equals(row.getStatusCode()) || "CLOSED".equals(row.getStatusCode());
+        }
         return true;
     }
 }

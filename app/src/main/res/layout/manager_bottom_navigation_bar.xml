@@ -80,9 +80,9 @@
                 android:visibility="visible" />
         </LinearLayout>
 
-        <!-- 4. Manager Overdue Incidents Tab (Quá Hạn) -->
+        <!-- Manager Statistics Tab (Thống kê) -->
         <LinearLayout
-            android:id="@+id/nav_item_saved"
+            android:id="@+id/nav_item_stats"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:minHeight="48dp"
@@ -96,25 +96,25 @@
             android:paddingBottom="@dimen/spacing_2xs">
 
             <ImageView
-                android:id="@+id/iv_nav_saved"
+                android:id="@+id/iv_nav_stats"
                 android:layout_width="@dimen/icon_size_m"
                 android:layout_height="@dimen/icon_size_m"
-                android:src="@drawable/ic_nav_saved"
+                android:src="@drawable/ic_nav_stats"
                 app:tint="@color/f7_nav"
-                android:contentDescription="@string/nav_overdue" />
+                android:contentDescription="@string/nav_statistics" />
 
             <TextView
-                android:id="@+id/tv_nav_saved"
+                android:id="@+id/tv_nav_stats"
                 android:gravity="center"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
-                android:text="@string/nav_overdue"
+                android:text="@string/nav_statistics"
                 android:textColor="@color/f7_nav"
                 android:textSize="@dimen/text_nav_label" />
 
             <View
-                android:id="@+id/dot_nav_saved"
+                android:id="@+id/dot_nav_stats"
                 android:layout_width="5dp"
                 android:layout_height="5dp"
                 android:layout_marginTop="3dp"

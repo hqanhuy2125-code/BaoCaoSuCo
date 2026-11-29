@@ -62,6 +62,14 @@
             android:name=".manager.ManagerDetailActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".resident.ResidentProfileActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".manager.ManagerProfileActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

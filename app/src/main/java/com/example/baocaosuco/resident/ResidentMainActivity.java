@@ -148,7 +148,9 @@ public class ResidentMainActivity extends AppCompatActivity {
         }
         navCreate.setOnClickListener(v -> switchToCreateIncident());
         findViewById(R.id.nav_item_profile).setOnClickListener(v -> {
-            if (residentVerified) AccountProfileDialog.open(this, User.ROLE_RESIDENT);
+            if (residentVerified) {
+                startActivity(new Intent(this, ResidentProfileActivity.class));
+            }
         });
         if (btnCameraFab != null) {
             btnCameraFab.setOnClickListener(v -> switchToCreateIncident());

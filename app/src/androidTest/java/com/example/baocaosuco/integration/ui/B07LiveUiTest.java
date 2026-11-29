@@ -414,7 +414,7 @@ public class B07LiveUiTest {
         main(() -> activity.findViewById(R.id.btn_manager_back).performClick());
         resumed(ManagerMainActivity.class);
         await(() -> activity.findViewById(R.id.et_manager_search)!=null,"Manager back");
-        main(() -> activity.findViewById(R.id.nav_item_saved).performClick());
+        main(() -> activity.findViewById(R.id.chip_mgr_overdue).performClick());
         await(() -> ((com.google.android.material.chip.Chip) activity.findViewById(R.id.chip_mgr_overdue))
                 .isChecked(),"Overdue navigation");
         main(() -> activity.findViewById(R.id.nav_item_home).performClick());
@@ -542,7 +542,7 @@ public class B07LiveUiTest {
         main(() -> ((EditText) activity.findViewById(R.id.et_manager_search)).setText("B07 QA"));
         await(() -> activity.findViewById(R.id.rv_manager_incidents).isShown(), "Compact Manager list");
         main(() -> {
-            for (int id : new int[]{R.id.tv_nav_home, R.id.tv_nav_saved, R.id.tv_nav_profile}) {
+            for (int id : new int[]{R.id.tv_nav_home, R.id.tv_nav_stats, R.id.tv_nav_profile}) {
                 View label = activity.findViewById(id);
                 android.graphics.Rect visible = new android.graphics.Rect();
                 assertTrue(label.getGlobalVisibleRect(visible));

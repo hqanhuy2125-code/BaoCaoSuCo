@@ -29,4 +29,73 @@
     <string name="incident_created_success">Tạo báo cáo sự cố thành công!</string>
     <string name="status_updated_success">Đã cập nhật trạng thái sự cố thành công!</string>
     <string name="feedback_submitted">Cảm ơn bạn đã gửi phản hồi!</string>
+
+    <!-- Manager statistics tab (read-only, counted from already-loaded incidents) -->
+    <string name="nav_statistics">Thống kê</string>
+    <string name="stats_title">Thống kê sự cố</string>
+    <string name="stats_total_label">Tổng số sự cố</string>
+    <string name="stats_pending_label">Chờ xử lý</string>
+    <string name="stats_processing_label">Đang xử lý</string>
+    <string name="stats_overdue_label">Quá hạn</string>
+    <string name="stats_completed_label">Hoàn thành</string>
+    <string name="stats_loaded_note">Trong %1$d sự cố đã tải</string>
+    <string name="stats_loaded_more">Trong %1$d sự cố đã tải · có thể còn sự cố chưa tải</string>
+    <string name="stats_loaded_partial">Trong %1$d sự cố đã tải · kết quả chưa đầy đủ</string>
+    <string name="stats_loading_more">Trong %1$d sự cố đã tải · đang tải thêm…</string>
+    <string name="stats_loading">Đang tải sự cố…</string>
+    <string name="stats_empty">Chưa có sự cố nào để thống kê</string>
+    <string name="stats_error">Không thể tải dữ liệu thống kê. Vui lòng thử lại.</string>
+    <string name="stats_retry">Tải lại</string>
+    <string name="stats_load_more">Tải thêm</string>
+    <string name="stats_updated_at">Cập nhật lúc %1$s</string>
+    <string name="stats_detail_title">Chi tiết trong số sự cố đã tải</string>
+    <string name="stats_breakdown">Mới: %1$d\nĐã phân công: %2$d\nĐang xử lý: %3$d\nHoàn tất: %4$d\nĐã đóng: %5$d\n\nKhẩn cấp: %6$d\nThường: %7$d\nThấp: %8$d</string>
+    <string name="stats_convention">Chờ xử lý = Mới + Đã phân công. Đang xử lý = Đang xử lý. Hoàn thành = Hoàn tất + Đã đóng. Quá hạn tính theo hạn xử lý của từng độ ưu tiên (Khẩn cấp, Thường, Thấp); sự cố Hoàn tất hoặc Đã đóng không tính quá hạn. Số liệu chỉ đếm các sự cố đã tải về máy.</string>
+
+    <string name="filter_waiting">Chờ xử lý</string>
+    <string name="filter_done">Hoàn thành</string>
+    <string name="filter_overdue_badge">Quá hạn (%1$d)</string>
+    <string name="stats_refresh">Làm mới thống kê</string>
+    <string name="stats_section_status">Phân bố theo trạng thái</string>
+    <string name="stats_section_priority">Phân bố theo độ ưu tiên</string>
+    <string name="stats_section_overdue_top">5 sự cố quá hạn gấp nhất</string>
+    <string name="stats_section_week">Báo cáo mới 7 ngày gần nhất</string>
+    <string name="stats_section_workload">Khối lượng theo người xử lý</string>
+    <string name="stats_workload_note">Theo tên được nhập khi phân công; chỉ tính sự cố chưa đóng, tối đa 5 người.</string>
+    <string name="stats_workload_none">Chưa có sự cố nào được phân công.</string>
+    <string name="stats_workload_value">%1$d sự cố</string>
+    <string name="stats_overdue_none">Không có sự cố quá hạn trong số đã tải.</string>
+    <string name="stats_overdue_by">Quá hạn %1$s · %2$s</string>
+    <string name="stats_hours">%1$d giờ</string>
+    <string name="stats_days">%1$d ngày</string>
+    <string name="stats_row_value">%1$d · %2$d%%</string>
+    <string name="stats_avg_age">Tuổi trung bình của sự cố đang mở: %1$s</string>
+    <string name="stats_avg_age_none">Không có sự cố đang mở.</string>
+    <string name="stats_status_new">Mới</string>
+    <string name="stats_status_assigned">Đã phân công</string>
+    <string name="stats_status_in_progress">Đang xử lý</string>
+    <string name="stats_status_completed">Hoàn tất</string>
+    <string name="stats_status_closed">Đã đóng</string>
+    <string name="stats_priority_urgent">Khẩn cấp</string>
+    <string name="stats_priority_normal">Thường</string>
+    <string name="stats_priority_low">Thấp</string>
+
+    <!-- Full profile screens -->
+    <string name="profile_dash">—</string>
+    <string name="profile_resident_title">Tài khoản &amp; cá nhân</string>
+    <string name="profile_resident_subtitle">Thông tin tài khoản đang đăng nhập</string>
+    <string name="profile_manager_title">Tài khoản quản lý</string>
+    <string name="profile_manager_subtitle">Thông tin tài khoản đang đăng nhập</string>
+    <string name="profile_role_resident">Cư dân</string>
+    <string name="profile_role_manager">Quản lý</string>
+    <string name="profile_avatar_description">Chữ cái đầu của tên tài khoản</string>
+    <string name="profile_logout">Đăng xuất tài khoản</string>
+    <string name="account_cancel">Hủy</string>
+    <string name="account_app_section">Ứng dụng</string>
+    <string name="account_dark_mode">Giao diện tối</string>
+    <string name="account_version">Phiên bản %1$s (mã %2$d)</string>
+    <string name="account_created_on">Tạo ngày %1$s</string>
+    <string name="account_logout_confirm">Bạn có chắc muốn đăng xuất khỏi tài khoản này?</string>
+    <string name="profile_manager_incidents_title">Quản lý sự cố</string>
+    <string name="profile_manager_incidents_subtitle">Xem danh sách sự cố, quá hạn và phân công</string>
 </resources>

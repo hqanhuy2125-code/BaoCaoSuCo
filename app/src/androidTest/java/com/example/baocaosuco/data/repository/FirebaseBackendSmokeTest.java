@@ -155,11 +155,11 @@ public class FirebaseBackendSmokeTest {
                 ((TextView) login.findViewById(R.id.et_password)).setText(required("managerPassword"));
                 return tap(login, R.id.btn_action);
             });
-            awaitUi(ManagerMainActivity.class, manager -> tap(manager, R.id.nav_item_saved)
-                    && manager.findViewById(R.id.nav_item_saved).isSelected());
+            awaitUi(ManagerMainActivity.class, manager -> tap(manager, R.id.chip_mgr_overdue)
+                    && ((com.google.android.material.chip.Chip) manager.findViewById(R.id.chip_mgr_overdue)).isChecked());
             awaitUi(ManagerMainActivity.class, manager -> tap(manager, R.id.nav_item_home)
                     && manager.findViewById(R.id.nav_item_home).isSelected()
-                    && !manager.findViewById(R.id.nav_item_saved).isSelected());
+                    && !((com.google.android.material.chip.Chip) manager.findViewById(R.id.chip_mgr_overdue)).isChecked());
             awaitUi(ManagerMainActivity.class, manager -> {
                 if (profile(manager) != null) return true;
                 tap(manager, R.id.nav_item_profile);

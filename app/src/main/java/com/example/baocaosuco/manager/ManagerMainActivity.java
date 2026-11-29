@@ -19,7 +19,6 @@ import com.example.baocaosuco.auth.AuthRepositories;
 import com.example.baocaosuco.auth.AuthRepository;
 import com.example.baocaosuco.auth.LoginActivity;
 import com.example.baocaosuco.data.model.User;
-import com.example.baocaosuco.resident.ResidentMainActivity.AccountProfileDialog;
 
 public class ManagerMainActivity extends AppCompatActivity {
 
@@ -27,7 +26,7 @@ public class ManagerMainActivity extends AppCompatActivity {
     private TextView tvName;
     private TextView tvEmail;
     private boolean managerVerified;
-    private boolean overdueSelected;
+    private boolean statsSelected;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,38 +93,47 @@ public class ManagerMainActivity extends AppCompatActivity {
             navHome.setOnClickListener(v -> switchToHome());
         }
 
-        findViewById(R.id.nav_item_saved).setOnClickListener(v -> showOverdue());
+        findViewById(R.id.nav_item_stats).setOnClickListener(v -> showStatistics());
         findViewById(R.id.nav_item_profile).setOnClickListener(v -> {
-            if (managerVerified) AccountProfileDialog.open(this, User.ROLE_MANAGER);
+            if (managerVerified) {
+                startActivity(new Intent(this, ManagerProfileActivity.class));
+            }
         });
         if (savedInstanceState == null) switchToHome();
-        else showListNavigation(savedInstanceState.getBoolean("manager_overdue"));
-    }
-
-    @Override
-    protected void onPostCreate(Bundle state) {
-        super.onPostCreate(state);
-        if (state != null && state.getBoolean("manager_overdue")) showOverdue();
+        else if (savedInstanceState.getBoolean("manager_stats")) showStatisticsNavigation();
+        else showListNavigation();
     }
 
     @Override
     protected void onSaveInstanceState(Bundle state) {
-        state.putBoolean("manager_overdue", overdueSelected);
+        state.putBoolean("manager_stats", statsSelected);
         super.onSaveInstanceState(state);
     }
 
-    private void showOverdue() {
+    private void showStatistics() {
         Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
-        if (content instanceof ManagerListFragment) {
-            ((ManagerListFragment) content).showOverdue();
-            showListNavigation(true);
+        showStatisticsNavigation();
+        if (!(content instanceof ManagerDashboardFragment)) {
+            loadFragment(new ManagerDashboardFragment());
         }
     }
 
-    public void showListNavigation(boolean overdue) {
-        overdueSelected = overdue;
-        styleNavigationItem(R.id.nav_item_home, R.id.iv_nav_home, R.id.tv_nav_home, R.id.dot_nav_home, !overdue);
-        styleNavigationItem(R.id.nav_item_saved, R.id.iv_nav_saved, R.id.tv_nav_saved, R.id.dot_nav_saved, overdue);
+    /** Opens the incident tab with the given filter chip (e.g. Quá hạn) selected. */
+    public void openIncidents(int chipId) {
+        showListNavigation();
+        loadFragment(ManagerListFragment.withFilter(chipId));
+    }
+
+    private void showStatisticsNavigation() {
+        statsSelected = true;
+        styleNavigationItem(R.id.nav_item_home, R.id.iv_nav_home, R.id.tv_nav_home, R.id.dot_nav_home, false);
+        styleNavigationItem(R.id.nav_item_stats, R.id.iv_nav_stats, R.id.tv_nav_stats, R.id.dot_nav_stats, true);
+    }
+
+    public void showListNavigation() {
+        statsSelected = false;
+        styleNavigationItem(R.id.nav_item_home, R.id.iv_nav_home, R.id.tv_nav_home, R.id.dot_nav_home, true);
+        styleNavigationItem(R.id.nav_item_stats, R.id.iv_nav_stats, R.id.tv_nav_stats, R.id.dot_nav_stats, false);
     }
 
     private void styleNavigationItem(int item, int icon, int label, int dot, boolean selected) {
@@ -143,7 +151,7 @@ public class ManagerMainActivity extends AppCompatActivity {
     }
 
     public void switchToHome() {
-        showListNavigation(false);
+        showListNavigation();
         Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
         if (content instanceof ManagerListFragment) ((ManagerListFragment) content).showAll();
         else loadFragment(new ManagerListFragment());

@@ -13,8 +13,18 @@ import com.example.baocaosuco.data.repository.FirebaseIncidentRepository;
 import com.example.baocaosuco.integration.ui.IncidentListUi;
 
 public class ManagerListFragment extends Fragment {
+    private static final String ARG_FILTER = "initial_filter";
     private IncidentListUi.PageLoader pages;
     private IncidentListUi ui;
+
+    /** A list that opens with one filter chip selected (used by the statistics cards). */
+    public static ManagerListFragment withFilter(int chipId) {
+        ManagerListFragment fragment = new ManagerListFragment();
+        Bundle arguments = new Bundle();
+        arguments.putInt(ARG_FILTER, chipId);
+        fragment.setArguments(arguments);
+        return fragment;
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -26,9 +36,12 @@ public class ManagerListFragment extends Fragment {
             startActivity(intent);
         });
         pages = ui.bindPaging(new FirebaseIncidentRepository().managerPages());
-        ui.setOnFilterChanged(filter -> ((ManagerMainActivity) requireActivity())
-                .showListNavigation(filter == R.id.chip_mgr_overdue));
-        if (state != null) ui.restoreSortMode(state.getString("manager_sort"));
+        if (state != null) {
+            // The chip group restores the selected chip from the saved view state.
+            ui.restoreSortMode(state.getString("manager_sort"));
+        } else if (getArguments() != null && getArguments().getInt(ARG_FILTER, 0) != 0) {
+            ui.showFilter(getArguments().getInt(ARG_FILTER));
+        }
         return view;
     }
 
@@ -60,6 +73,5 @@ public class ManagerListFragment extends Fragment {
 
     private void reload() { pages.restart(); }
 
-    void showOverdue() { if (ui != null) ui.showOverdue(); }
     void showAll() { if (ui != null) ui.showAll(); }
 }
