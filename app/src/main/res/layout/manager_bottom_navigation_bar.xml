@@ -122,6 +122,49 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- Manager Handler Team Tab (Đội xử lý) -->
+        <LinearLayout
+            android:id="@+id/nav_item_team"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/spacing_2xs"
+            android:paddingBottom="@dimen/spacing_2xs">
+
+            <ImageView
+                android:id="@+id/iv_nav_team"
+                android:layout_width="@dimen/icon_size_m"
+                android:layout_height="@dimen/icon_size_m"
+                android:src="@drawable/ic_nav_team"
+                app:tint="@color/f7_nav"
+                android:contentDescription="@string/nav_team" />
+
+            <TextView
+                android:id="@+id/tv_nav_team"
+                android:gravity="center"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_2xs"
+                android:maxLines="1"
+                android:text="@string/nav_team"
+                android:textColor="@color/f7_nav"
+                android:textSize="@dimen/text_nav_label" />
+
+            <View
+                android:id="@+id/dot_nav_team"
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/bg_active_dot"
+                android:visibility="gone" />
+        </LinearLayout>
+
         <!-- 5. Manager Profile / Account Tab (Tài Khoản) -->
         <LinearLayout
             android:id="@+id/nav_item_profile"

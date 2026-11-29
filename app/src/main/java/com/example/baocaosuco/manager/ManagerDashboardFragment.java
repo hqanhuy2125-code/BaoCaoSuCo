@@ -214,6 +214,10 @@ public class ManagerDashboardFragment extends Fragment {
         addShareRow(priorityContainer, R.string.stats_priority_low, stats.low(), stats.total(),
                 R.color.f7_completed_fg);
 
+        com.google.firebase.auth.FirebaseUser user =
+                com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        HandlerSuggestionStore.shared().update(user == null ? null : user.getUid(),
+                HandlerDirectory.build(rows, now));
         bindOverdueTop(rows, now);
         bindWeek(rows, now);
         bindWorkload(rows);
@@ -294,6 +298,20 @@ public class ManagerDashboardFragment extends Fragment {
                     .setText(getString(R.string.stats_workload_value, entry.count));
             ((ShareBarView) row.findViewById(R.id.share_bar)).setShare(entry.count / (float) max,
                     ContextCompat.getColor(requireContext(), R.color.f7_assigned_fg));
+            // Tapping a name opens that handler's profile (same normalized key as the team tab).
+            android.util.TypedValue ripple = new android.util.TypedValue();
+            requireContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground,
+                    ripple, true);
+            row.setBackgroundResource(ripple.resourceId);
+            row.setMinimumHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+            row.setClickable(true);
+            row.setFocusable(true);
+            row.setOnClickListener(v -> {
+                Intent intent = new Intent(requireContext(), ManagerHandlerActivity.class);
+                intent.putExtra(ManagerHandlerActivity.EXTRA_KEY,
+                        HandlerDirectory.normalizeKey(entry.name));
+                startActivity(intent);
+            });
             workloadContainer.addView(row);
         }
     }

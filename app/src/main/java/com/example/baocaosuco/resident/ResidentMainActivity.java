@@ -222,6 +222,7 @@ public class ResidentMainActivity extends AppCompatActivity {
     }
 
     private void logout() {
+        com.example.baocaosuco.manager.HandlerSuggestionStore.shared().clear();
         AuthRepositories.get(this).signOut();
         Intent intent = new Intent(this, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

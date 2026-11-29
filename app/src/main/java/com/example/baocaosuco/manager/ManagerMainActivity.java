@@ -26,7 +26,10 @@ public class ManagerMainActivity extends AppCompatActivity {
     private TextView tvName;
     private TextView tvEmail;
     private boolean managerVerified;
-    private boolean statsSelected;
+    private static final int TAB_LIST = 0;
+    private static final int TAB_STATS = 1;
+    private static final int TAB_TEAM = 2;
+    private int selectedTab = TAB_LIST;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,27 +97,35 @@ public class ManagerMainActivity extends AppCompatActivity {
         }
 
         findViewById(R.id.nav_item_stats).setOnClickListener(v -> showStatistics());
+        findViewById(R.id.nav_item_team).setOnClickListener(v -> showTeam());
         findViewById(R.id.nav_item_profile).setOnClickListener(v -> {
             if (managerVerified) {
                 startActivity(new Intent(this, ManagerProfileActivity.class));
             }
         });
         if (savedInstanceState == null) switchToHome();
-        else if (savedInstanceState.getBoolean("manager_stats")) showStatisticsNavigation();
-        else showListNavigation();
+        else styleTabs(savedInstanceState.getInt("manager_tab", TAB_LIST));
     }
 
     @Override
     protected void onSaveInstanceState(Bundle state) {
-        state.putBoolean("manager_stats", statsSelected);
+        state.putInt("manager_tab", selectedTab);
         super.onSaveInstanceState(state);
     }
 
     private void showStatistics() {
         Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
-        showStatisticsNavigation();
+        styleTabs(TAB_STATS);
         if (!(content instanceof ManagerDashboardFragment)) {
             loadFragment(new ManagerDashboardFragment());
+        }
+    }
+
+    private void showTeam() {
+        Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        styleTabs(TAB_TEAM);
+        if (!(content instanceof ManagerTeamFragment)) {
+            loadFragment(new ManagerTeamFragment());
         }
     }
 
@@ -124,16 +135,15 @@ public class ManagerMainActivity extends AppCompatActivity {
         loadFragment(ManagerListFragment.withFilter(chipId));
     }
 
-    private void showStatisticsNavigation() {
-        statsSelected = true;
-        styleNavigationItem(R.id.nav_item_home, R.id.iv_nav_home, R.id.tv_nav_home, R.id.dot_nav_home, false);
-        styleNavigationItem(R.id.nav_item_stats, R.id.iv_nav_stats, R.id.tv_nav_stats, R.id.dot_nav_stats, true);
+    private void styleTabs(int tab) {
+        selectedTab = tab;
+        styleNavigationItem(R.id.nav_item_home, R.id.iv_nav_home, R.id.tv_nav_home, R.id.dot_nav_home, tab == TAB_LIST);
+        styleNavigationItem(R.id.nav_item_stats, R.id.iv_nav_stats, R.id.tv_nav_stats, R.id.dot_nav_stats, tab == TAB_STATS);
+        styleNavigationItem(R.id.nav_item_team, R.id.iv_nav_team, R.id.tv_nav_team, R.id.dot_nav_team, tab == TAB_TEAM);
     }
 
     public void showListNavigation() {
-        statsSelected = false;
-        styleNavigationItem(R.id.nav_item_home, R.id.iv_nav_home, R.id.tv_nav_home, R.id.dot_nav_home, true);
-        styleNavigationItem(R.id.nav_item_stats, R.id.iv_nav_stats, R.id.tv_nav_stats, R.id.dot_nav_stats, false);
+        styleTabs(TAB_LIST);
     }
 
     private void styleNavigationItem(int item, int icon, int label, int dot, boolean selected) {
@@ -171,6 +181,7 @@ public class ManagerMainActivity extends AppCompatActivity {
     }
 
     private void logout() {
+        HandlerSuggestionStore.shared().clear();
         AuthRepositories.get(this).signOut();
         Intent intent = new Intent(this, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

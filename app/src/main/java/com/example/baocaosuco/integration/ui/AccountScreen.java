@@ -91,6 +91,7 @@ public final class AccountScreen {
     }
 
     private static void signOutAndLeave(AppCompatActivity activity) {
+        com.example.baocaosuco.manager.HandlerSuggestionStore.shared().clear();
         AuthRepositories.get(activity).signOut();
         Intent intent = new Intent(activity, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

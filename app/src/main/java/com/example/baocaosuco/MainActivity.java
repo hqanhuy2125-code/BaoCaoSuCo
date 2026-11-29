@@ -42,6 +42,7 @@ public class MainActivity extends AppCompatActivity {
                     goTo(ManagerMainActivity.class, user.getDisplayName());
                 } else {
                     // Role la, dong phien va ve Dang nhap
+                    com.example.baocaosuco.manager.HandlerSuggestionStore.shared().clear();
                     AuthRepositories.get(MainActivity.this).signOut();
                     Toast.makeText(MainActivity.this,
                             getString(R.string.auth_err_unknown_role),

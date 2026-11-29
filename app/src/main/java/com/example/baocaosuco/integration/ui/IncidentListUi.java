@@ -204,6 +204,15 @@ public final class IncidentListUi {
     public void showPage(List<IncidentSnapshot> result, boolean hasMore, boolean loadingMore) {
         busy(false);
         showRows(result);
+        if (manager) {
+            // Only a name + held-count summary is kept, for the Phân công suggestions.
+            com.google.firebase.auth.FirebaseUser user =
+                    com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+            com.example.baocaosuco.manager.HandlerSuggestionStore.shared().update(
+                    user == null ? null : user.getUid(),
+                    com.example.baocaosuco.manager.HandlerDirectory.build(result,
+                            System.currentTimeMillis()));
+        }
         if (pagingStatus == null) return;
         pagingStatus.setText(loadingMore ? "Đang tải sự cố…" : hasMore
                 ? "Đã tải " + result.size() + " sự cố · Có thể còn kết quả"

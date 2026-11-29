@@ -70,6 +70,10 @@
             android:name=".manager.ManagerProfileActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".manager.ManagerHandlerActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
