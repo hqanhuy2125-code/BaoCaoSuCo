@@ -11,67 +11,57 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="@dimen/spacing_l">
+        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_s"
-            android:text="@string/profile_manager_title"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/text_screen_title"
-            android:textStyle="bold" />
+        <include layout="@layout/include_account_header" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xs"
-            android:layout_marginBottom="@dimen/spacing_l"
-            android:text="@string/profile_manager_subtitle"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="@dimen/text_body" />
-
-        <!-- Kept: it has a real backend (the shared incident list) -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_incident_management"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_l"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground"
-            app:cardCornerRadius="@dimen/radius_m"
-            app:cardElevation="2dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="?attr/colorOnSurface"
-            app:cardBackgroundColor="?attr/colorSurface">
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_l">
 
-            <LinearLayout
+            <!-- Kept: it has a real backend (the shared incident list) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_incident_management"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_l">
+                android:layout_marginBottom="@dimen/spacing_l"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                app:cardCornerRadius="@dimen/radius_l"
+                app:cardElevation="2dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="?attr/colorOnSurface"
+                app:cardBackgroundColor="?attr/colorSurface">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/profile_manager_incidents_title"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="@dimen/text_section_title"
-                    android:textStyle="bold" />
+                    android:minHeight="64dp"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_l">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_2xs"
-                    android:text="@string/profile_manager_incidents_subtitle"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="@dimen/text_secondary" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/profile_manager_incidents_title"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="@dimen/text_section_title"
+                        android:textStyle="bold" />
 
-        <include layout="@layout/include_account_content" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_2xs"
+                        android:text="@string/profile_manager_incidents_subtitle"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/text_secondary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <include layout="@layout/include_account_body" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

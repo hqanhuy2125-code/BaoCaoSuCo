@@ -22,6 +22,16 @@ public class ResidentListFragment extends Fragment implements ResidentForeground
     private IncidentListUi ui;
     private IncidentListUi.PageLoader pages;
     private Snackbar statusNotice;
+    private static final String ARG_FILTER = "initial_filter";
+
+    /** A list that opens with one filter chip selected (used by the account screen). */
+    public static ResidentListFragment withFilter(int chipId) {
+        ResidentListFragment fragment = new ResidentListFragment();
+        Bundle arguments = new Bundle();
+        arguments.putInt(ARG_FILTER, chipId);
+        fragment.setArguments(arguments);
+        return fragment;
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -36,6 +46,9 @@ public class ResidentListFragment extends Fragment implements ResidentForeground
             startActivity(intent);
         });
         pages = ui.bindPaging(repository.residentPages());
+        if (state == null && getArguments() != null && getArguments().getInt(ARG_FILTER, 0) != 0) {
+            ui.showFilter(getArguments().getInt(ARG_FILTER));
+        }
         view.findViewById(R.id.btn_empty_create).setOnClickListener(
                 v -> ((ResidentMainActivity) requireActivity()).switchToCreateIncident());
         return view;

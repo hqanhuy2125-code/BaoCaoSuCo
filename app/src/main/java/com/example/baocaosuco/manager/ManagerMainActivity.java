@@ -30,6 +30,7 @@ public class ManagerMainActivity extends AppCompatActivity {
     private static final int TAB_STATS = 1;
     private static final int TAB_TEAM = 2;
     private int selectedTab = TAB_LIST;
+    private int pendingFilterChip;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -111,6 +112,33 @@ public class ManagerMainActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle state) {
         state.putInt("manager_tab", selectedTab);
         super.onSaveInstanceState(state);
+    }
+
+    /**
+     * The account screen asks, via an already-running instance, to show the incident list with
+     * one filter. This only records the request: no role check, no sign-out, no recreation.
+     */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        int chip = intent == null ? 0
+                : intent.getIntExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_FILTER, 0);
+        if (chip != 0) {
+            pendingFilterChip = chip;
+            intent.removeExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_FILTER);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Applied here, not in onNewIntent: fragment transactions are not allowed after the
+        // activity state was saved while another screen was on top.
+        if (pendingFilterChip != 0) {
+            int chip = pendingFilterChip;
+            pendingFilterChip = 0;
+            openIncidents(chip);
+        }
     }
 
     private void showStatistics() {

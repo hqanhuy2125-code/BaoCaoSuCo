@@ -10,27 +10,17 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="@dimen/spacing_l">
+        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <include layout="@layout/include_account_header" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_s"
-            android:text="@string/profile_resident_title"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/text_screen_title"
-            android:textStyle="bold" />
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_l">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xs"
-            android:layout_marginBottom="@dimen/spacing_l"
-            android:text="@string/profile_resident_subtitle"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="@dimen/text_body" />
-
-        <include layout="@layout/include_account_content" />
+            <include layout="@layout/include_account_body" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

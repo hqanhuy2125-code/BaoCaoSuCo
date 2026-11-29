@@ -41,6 +41,7 @@ public class ResidentMainActivity extends AppCompatActivity {
     private TextView tvGreeting;
     private TextView tvName;
     private TextView tvEmail;
+    private int pendingFilterChip;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -175,6 +176,42 @@ public class ResidentMainActivity extends AppCompatActivity {
         photoBridge.clearSelected();
         syncFormChrome(false);
         loadFragment(new ResidentListFragment());
+    }
+
+    /**
+     * The account screen asks, via the running instance, to show the incident list with one
+     * filter. This only records the request: no role check, no sign-out, no recreation.
+     */
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        int chip = intent == null ? 0
+                : intent.getIntExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_FILTER, 0);
+        if (chip != 0) {
+            pendingFilterChip = chip;
+            intent.removeExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_FILTER);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Applied here, not in onNewIntent: fragment transactions are not allowed after the
+        // activity state was saved while another screen was on top.
+        if (pendingFilterChip != 0) {
+            int chip = pendingFilterChip;
+            pendingFilterChip = 0;
+            showHomeWithFilter(chip);
+        }
+    }
+
+    private void showHomeWithFilter(int chipId) {
+        Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (content instanceof CreateIncidentFragment
+                && (((CreateIncidentFragment) content).isSubmitting() || photoBridge.isBusy())) return;
+        photoBridge.clearSelected();
+        syncFormChrome(false);
+        loadFragment(ResidentListFragment.withFilter(chipId));
     }
 
     public void switchToCreateIncident() {
