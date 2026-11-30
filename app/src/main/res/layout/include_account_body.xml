@@ -121,6 +121,82 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- Resident only: shortcuts and frequently asked questions -->
+    <LinearLayout
+        android:id="@+id/acc_resident_extras"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_acc_report_new"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_s"
+            android:minHeight="@dimen/account_touch_target"
+            android:text="@string/account_report_new"
+            app:backgroundTint="@color/pink_primary"
+            app:cornerRadius="14dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_acc_open_pending"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_l"
+            android:minHeight="@dimen/account_touch_target"
+            android:text="@string/account_open_pending" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_l"
+            app:cardCornerRadius="@dimen/radius_l"
+            app:cardElevation="2dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="?attr/colorOnSurface"
+            app:cardBackgroundColor="?attr/colorSurface">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_l">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="@dimen/account_icon_size"
+                        android:layout_height="@dimen/account_icon_size"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_account_info"
+                        app:tint="@color/pink_primary" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_s"
+                        android:layout_weight="1"
+                        android:text="@string/faq_title"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="@dimen/text_section_title"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/acc_faq_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+
     <!-- Workflow -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"

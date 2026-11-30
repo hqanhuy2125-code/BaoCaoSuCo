@@ -42,6 +42,12 @@ public class ResidentMainActivity extends AppCompatActivity {
     private TextView tvName;
     private TextView tvEmail;
     private int pendingFilterChip;
+    private String pendingTarget;
+    private static final int TAB_HOME = 0;
+    private static final int TAB_FORM = 1;
+    private static final int TAB_PENDING = 2;
+    private int selectedTab = TAB_HOME;
+    private com.example.baocaosuco.integration.ui.IncidentListUi.PageLoader badgePages;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -78,8 +84,8 @@ public class ResidentMainActivity extends AppCompatActivity {
             @Override public void handleOnBackPressed() { switchToHome(); }
         };
         getOnBackPressedDispatcher().addCallback(this, formBack);
-        syncFormChrome(getSupportFragmentManager().findFragmentById(R.id.fragment_container)
-                instanceof CreateIncidentFragment);
+        // After a rotation the tab is derived from the restored fragment.
+        syncChrome(tabOf(getSupportFragmentManager().findFragmentById(R.id.fragment_container)));
 
         IncidentUiText.applyInsets(this, findViewById(R.id.main));
         if (getResources().getConfiguration().screenHeightDp < 600
@@ -148,6 +154,25 @@ public class ResidentMainActivity extends AppCompatActivity {
             navHome.setOnClickListener(v -> switchToHome());
         }
         navCreate.setOnClickListener(v -> switchToCreateIncident());
+        findViewById(R.id.nav_item_pending).setOnClickListener(v -> showPending());
+        badgePages = new com.example.baocaosuco.integration.ui.IncidentListUi.PageLoader(
+                new com.example.baocaosuco.data.repository.FirebaseIncidentRepository().residentPages(),
+                new com.example.baocaosuco.integration.ui.IncidentListUi.PageLoader.Listener() {
+                    @Override public void onPage(java.util.List<com.example.baocaosuco.data.incident.IncidentSnapshot> rows,
+                                                 boolean hasMore, boolean loading) {
+                        com.google.firebase.auth.FirebaseUser user =
+                                com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+                        String uid = user == null ? null : user.getUid();
+                        PendingCountStore.shared().update(uid, PendingConfirmations.count(rows, uid));
+                        refreshPendingBadge();
+                    }
+
+                    @Override public void onError(java.util.List<com.example.baocaosuco.data.incident.IncidentSnapshot> rows,
+                                                  com.example.baocaosuco.data.repository.IncidentRepository.Error error) {
+                        // Keep the last known number; the bar must never break because of the badge.
+                    }
+                });
+        refreshPendingBadge();
         findViewById(R.id.nav_item_profile).setOnClickListener(v -> {
             if (residentVerified) {
                 startActivity(new Intent(this, ResidentProfileActivity.class));
@@ -174,8 +199,34 @@ public class ResidentMainActivity extends AppCompatActivity {
                 && (((CreateIncidentFragment) content).isSubmitting() || photoBridge.isBusy())) return;
         if (content instanceof ResidentListFragment) return;
         photoBridge.clearSelected();
-        syncFormChrome(false);
+        syncChrome(TAB_HOME);
         loadFragment(new ResidentListFragment());
+    }
+
+    /** The "Xác nhận" tab: the resident's own Hoàn tất incidents waiting for Đồng ý / Chưa xong. */
+    public void showPending() {
+        Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (content instanceof ResidentPendingFragment) return;
+        if (content instanceof CreateIncidentFragment
+                && (((CreateIncidentFragment) content).isSubmitting() || photoBridge.isBusy())) return;
+        photoBridge.clearSelected();
+        syncChrome(TAB_PENDING);
+        loadFragment(new ResidentPendingFragment());
+    }
+
+    /** Draws the count kept by {@link PendingCountStore}; the store only holds a number. */
+    void refreshPendingBadge() {
+        TextView badge = findViewById(R.id.tv_nav_pending_badge);
+        View item = findViewById(R.id.nav_item_pending);
+        if (badge == null || item == null) return;
+        com.google.firebase.auth.FirebaseUser user =
+                com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        int count = PendingCountStore.shared().countFor(user == null ? null : user.getUid());
+        String text = PendingCountStore.badgeText(count);
+        badge.setText(text);
+        badge.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        item.setContentDescription(count > 0
+                ? getString(R.string.nav_pending_description, count) : getString(R.string.nav_pending));
     }
 
     /**
@@ -185,11 +236,16 @@ public class ResidentMainActivity extends AppCompatActivity {
     @Override
     protected void onNewIntent(android.content.Intent intent) {
         super.onNewIntent(intent);
-        int chip = intent == null ? 0
-                : intent.getIntExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_FILTER, 0);
+        if (intent == null) return;
+        int chip = intent.getIntExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_FILTER, 0);
         if (chip != 0) {
             pendingFilterChip = chip;
             intent.removeExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_FILTER);
+        }
+        String target = intent.getStringExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_TARGET);
+        if (target != null) {
+            pendingTarget = target;
+            intent.removeExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_TARGET);
         }
     }
 
@@ -203,6 +259,24 @@ public class ResidentMainActivity extends AppCompatActivity {
             pendingFilterChip = 0;
             showHomeWithFilter(chip);
         }
+        if (pendingTarget != null) {
+            String target = pendingTarget;
+            pendingTarget = null;
+            if (com.example.baocaosuco.integration.ui.AccountScreen.TARGET_PENDING.equals(target)) {
+                showPending();
+            } else if (com.example.baocaosuco.integration.ui.AccountScreen.TARGET_CREATE.equals(target)) {
+                switchToCreateIncident();
+            }
+        }
+        refreshPendingBadge();
+        // Keep the bar's number fresh from the same pager the list uses.
+        badgePages.restart();
+    }
+
+    @Override
+    protected void onPause() {
+        badgePages.clear();
+        super.onPause();
     }
 
     private void showHomeWithFilter(int chipId) {
@@ -210,25 +284,45 @@ public class ResidentMainActivity extends AppCompatActivity {
         if (content instanceof CreateIncidentFragment
                 && (((CreateIncidentFragment) content).isSubmitting() || photoBridge.isBusy())) return;
         photoBridge.clearSelected();
-        syncFormChrome(false);
+        syncChrome(TAB_HOME);
         loadFragment(ResidentListFragment.withFilter(chipId));
     }
 
     public void switchToCreateIncident() {
-        if (!residentVerified || formBack.isEnabled()) return;
-        syncFormChrome(true);
+        if (!residentVerified || selectedTab == TAB_FORM) return;
+        syncChrome(TAB_FORM);
         loadFragment(new CreateIncidentFragment());
     }
 
-    private void syncFormChrome(boolean form) {
-        formBack.setEnabled(form);
-        findViewById(R.id.nav_item_home).setSelected(!form);
+    private static int tabOf(Fragment content) {
+        if (content instanceof CreateIncidentFragment) return TAB_FORM;
+        if (content instanceof ResidentPendingFragment) return TAB_PENDING;
+        return TAB_HOME;
+    }
+
+    /**
+     * Marks the selected bottom tab. The system Back button returns to Trang chủ from both the
+     * report form and the Xác nhận tab; on Trang chủ it keeps its normal behaviour. The camera
+     * item keeps its original selected state (selected only while the form is open).
+     */
+    private void syncChrome(int tab) {
+        selectedTab = tab;
+        boolean home = tab == TAB_HOME;
+        boolean form = tab == TAB_FORM;
+        boolean pending = tab == TAB_PENDING;
+        formBack.setEnabled(!home);
+        findViewById(R.id.nav_item_home).setSelected(home);
         findViewById(R.id.nav_item_projects).setSelected(form);
-        int color = ContextCompat.getColor(this, form ? R.color.f7_nav : R.color.f7_nav_active);
-        ((ImageView) findViewById(R.id.iv_nav_home)).setColorFilter(color);
-        ((TextView) findViewById(R.id.tv_nav_home)).setTextColor(color);
-        findViewById(R.id.dot_nav_home).setVisibility(form ? View.GONE : View.VISIBLE);
+        findViewById(R.id.nav_item_pending).setSelected(pending);
+        int homeColor = ContextCompat.getColor(this, home ? R.color.f7_nav_active : R.color.f7_nav);
+        ((ImageView) findViewById(R.id.iv_nav_home)).setColorFilter(homeColor);
+        ((TextView) findViewById(R.id.tv_nav_home)).setTextColor(homeColor);
+        int pendingColor = ContextCompat.getColor(this, pending ? R.color.f7_nav_active : R.color.f7_nav);
+        ((ImageView) findViewById(R.id.iv_nav_pending)).setColorFilter(pendingColor);
+        ((TextView) findViewById(R.id.tv_nav_pending)).setTextColor(pendingColor);
+        findViewById(R.id.dot_nav_home).setVisibility(home ? View.VISIBLE : View.GONE);
         findViewById(R.id.dot_nav_projects).setVisibility(form ? View.VISIBLE : View.GONE);
+        findViewById(R.id.dot_nav_pending).setVisibility(pending ? View.VISIBLE : View.GONE);
         findViewById(R.id.container_merged_header).setVisibility(form ? View.GONE : View.VISIBLE);
     }
 
@@ -260,6 +354,7 @@ public class ResidentMainActivity extends AppCompatActivity {
 
     private void logout() {
         com.example.baocaosuco.manager.HandlerSuggestionStore.shared().clear();
+        PendingCountStore.shared().clear();
         AuthRepositories.get(this).signOut();
         Intent intent = new Intent(this, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

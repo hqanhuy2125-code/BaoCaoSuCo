@@ -131,6 +131,75 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- 4. Pending confirmation tab (Xác nhận) with a count badge -->
+        <LinearLayout
+            android:id="@+id/nav_item_pending"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:contentDescription="@string/nav_pending"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/spacing_2xs"
+            android:paddingBottom="@dimen/spacing_2xs">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:clipChildren="false">
+
+                <ImageView
+                    android:id="@+id/iv_nav_pending"
+                    android:layout_width="@dimen/icon_size_m"
+                    android:layout_height="@dimen/icon_size_m"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_nav_pending"
+                    app:tint="@color/f7_nav" />
+
+                <TextView
+                    android:id="@+id/tv_nav_pending_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="16dp"
+                    android:layout_gravity="end|top"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="-6dp"
+                    android:layout_marginEnd="-12dp"
+                    android:background="@drawable/bg_badge_overdue"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:minWidth="16dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:textColor="@color/f7_warning"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_nav_pending"
+                android:gravity="center"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_2xs"
+                android:maxLines="1"
+                android:text="@string/nav_pending"
+                android:textColor="@color/f7_nav"
+                android:textSize="@dimen/text_nav_label" />
+
+            <View
+                android:id="@+id/dot_nav_pending"
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/bg_active_dot"
+                android:visibility="gone" />
+        </LinearLayout>
+
         <!-- 5. Profile Tab (Cá nhân) -->
         <LinearLayout
             android:id="@+id/nav_item_profile"

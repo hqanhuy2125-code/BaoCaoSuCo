@@ -50,6 +50,10 @@ import java.util.Locale;
 public final class AccountScreen {
     /** Extra for the main screens: open the incident list with this filter chip selected. */
     public static final String EXTRA_OPEN_FILTER = "account_open_filter_chip";
+    /** Extra for the resident main screen: open a tab or the report form. */
+    public static final String EXTRA_OPEN_TARGET = "account_open_target";
+    public static final String TARGET_PENDING = "pending";
+    public static final String TARGET_CREATE = "create";
 
     private final AppCompatActivity activity;
     private final boolean manager;
@@ -80,6 +84,55 @@ public final class AccountScreen {
         screen.bindIdentity(expectedRole);
         screen.bindStatic();
         screen.bindOverview();
+        screen.bindResidentExtras();
+    }
+
+    // ---- resident only: shortcuts and frequently asked questions ----
+
+    private void bindResidentExtras() {
+        if (manager) return;
+        activity.findViewById(R.id.acc_resident_extras).setVisibility(View.VISIBLE);
+        activity.findViewById(R.id.btn_acc_report_new).setOnClickListener(
+                v -> openResidentTarget(TARGET_CREATE));
+        activity.findViewById(R.id.btn_acc_open_pending).setOnClickListener(
+                v -> openResidentTarget(TARGET_PENDING));
+
+        LayoutInflater inflater = LayoutInflater.from(activity);
+        LinearLayout faq = activity.findViewById(R.id.acc_faq_container);
+        addFaq(inflater, faq, R.string.faq_q1, activity.getString(R.string.faq_a1,
+                SlaHours.forPriority("URGENT"), SlaHours.forPriority("NORMAL"),
+                SlaHours.forPriority("LOW")));
+        addFaq(inflater, faq, R.string.faq_q2, activity.getString(R.string.faq_a2));
+        addFaq(inflater, faq, R.string.faq_q3, activity.getString(R.string.faq_a3));
+        addFaq(inflater, faq, R.string.faq_q4, activity.getString(R.string.faq_a4));
+    }
+
+    private void addFaq(LayoutInflater inflater, LinearLayout parent, int questionRes, String answer) {
+        View item = inflater.inflate(R.layout.item_account_faq, parent, false);
+        View row = item.findViewById(R.id.faq_question_row);
+        TextView question = item.findViewById(R.id.tv_faq_question);
+        TextView body = item.findViewById(R.id.tv_faq_answer);
+        View chevron = item.findViewById(R.id.iv_faq_chevron);
+        question.setText(questionRes);
+        body.setText(answer);
+        androidx.core.view.ViewCompat.setStateDescription(row, activity.getString(R.string.faq_collapsed));
+        row.setOnClickListener(v -> {
+            boolean open = body.getVisibility() != View.VISIBLE;
+            body.setVisibility(open ? View.VISIBLE : View.GONE);
+            chevron.setRotation(open ? 180f : 0f);
+            androidx.core.view.ViewCompat.setStateDescription(row, activity.getString(
+                    open ? R.string.faq_expanded : R.string.faq_collapsed));
+        });
+        parent.addView(item);
+    }
+
+    /** Brings the running resident screen back and asks it for a tab or the report form. */
+    private void openResidentTarget(String target) {
+        Intent intent = new Intent(activity, ResidentMainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        intent.putExtra(EXTRA_OPEN_TARGET, target);
+        activity.startActivity(intent);
+        activity.finish();
     }
 
     // ---- identity ----
@@ -194,6 +247,7 @@ public final class AccountScreen {
 
     private void signOutAndLeave() {
         HandlerSuggestionStore.shared().clear();
+        com.example.baocaosuco.resident.PendingCountStore.shared().clear();
         AuthRepositories.get(activity).signOut();
         Intent intent = new Intent(activity, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -268,7 +322,7 @@ public final class AccountScreen {
             addStat(R.string.account_stat_awaiting, summary.awaitingConfirmation());
             addStat(R.string.account_stat_closed, summary.closed());
             configureAction(R.string.account_action_resident, summary.awaitingConfirmation(),
-                    ResidentMainActivity.class, R.id.chip_completed);
+                    ResidentMainActivity.class, 0);
         }
         skeleton.setVisibility(View.GONE);
         overviewError.setVisibility(View.GONE);
@@ -299,7 +353,8 @@ public final class AccountScreen {
             // not recreate itself, re-check the role or touch the session.
             Intent intent = new Intent(activity, target);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            intent.putExtra(EXTRA_OPEN_FILTER, chipId);
+            if (chipId != 0) intent.putExtra(EXTRA_OPEN_FILTER, chipId);
+            else intent.putExtra(EXTRA_OPEN_TARGET, TARGET_PENDING);
             activity.startActivity(intent);
             activity.finish();
         });

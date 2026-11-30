@@ -210,6 +210,7 @@ public class ManagerMainActivity extends AppCompatActivity {
 
     private void logout() {
         HandlerSuggestionStore.shared().clear();
+        com.example.baocaosuco.resident.PendingCountStore.shared().clear();
         AuthRepositories.get(this).signOut();
         Intent intent = new Intent(this, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
