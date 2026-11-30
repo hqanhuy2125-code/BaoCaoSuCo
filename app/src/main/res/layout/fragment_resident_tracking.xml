@@ -23,10 +23,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/tracking_title"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="@dimen/text_screen_title"
-                android:textStyle="bold" />
+                android:text="@string/tracking_explain"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="@dimen/text_secondary" />
 
             <ImageButton
                 android:id="@+id/btn_tracking_refresh"
@@ -37,13 +36,6 @@
                 android:src="@drawable/ic_refresh"
                 app:tint="?attr/colorOnSurface" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/tracking_explain"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="@dimen/text_secondary" />
 
         <TextView
             android:id="@+id/tv_tracking_status"
@@ -75,7 +67,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_tracking_all"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
+                style="@style/Widget.App.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
@@ -84,7 +76,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_tracking_overdue"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
+                style="@style/Widget.App.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"

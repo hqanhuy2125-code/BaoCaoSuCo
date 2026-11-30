@@ -67,7 +67,8 @@ public final class IncidentUiText {
     }
 
     public static String time(long millis) {
-        return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(millis));
+        return new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.forLanguageTag("vi-VN"))
+                .format(new Date(millis));
     }
 
     public static String error(IncidentRepository.Error error) {

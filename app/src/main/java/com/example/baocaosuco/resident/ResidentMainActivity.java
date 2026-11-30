@@ -89,12 +89,14 @@ public class ResidentMainActivity extends AppCompatActivity {
         syncChrome(tabOf(getSupportFragmentManager().findFragmentById(R.id.fragment_container)));
 
         IncidentUiText.applyInsets(this, findViewById(R.id.main));
+        findViewById(R.id.btn_header_back).setOnClickListener(
+                v -> getOnBackPressedDispatcher().onBackPressed());
         if (getResources().getConfiguration().screenHeightDp < 600
                 || getResources().getConfiguration().fontScale >= 1.3f) {
             View avatar = findViewById(R.id.iv_header_avatar);
             ((View) avatar.getParent()).setVisibility(View.GONE);
-            // The welcome line already identifies the dashboard on compact screens.
-            findViewById(R.id.title_text).setVisibility(View.GONE);
+            // The title names the screen; the welcome line is dropped on compact screens.
+            findViewById(R.id.welcome_text).setVisibility(View.GONE);
             View header = findViewById(R.id.container_merged_header);
             int vertical = Math.round(12 * getResources().getDisplayMetrics().density);
             header.setPaddingRelative(header.getPaddingStart(), vertical, header.getPaddingEnd(), vertical);
@@ -144,7 +146,12 @@ public class ResidentMainActivity extends AppCompatActivity {
 
         ImageButton btnLogout = findViewById(R.id.logout_button);
         if (btnLogout != null) {
-            btnLogout.setOnClickListener(v -> logout());
+            btnLogout.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.profile_logout)
+                    .setMessage(R.string.account_logout_confirm)
+                    .setNegativeButton(R.string.account_cancel, null)
+                    .setPositiveButton(R.string.profile_logout, (d, w) -> logout())
+                    .show());
         }
 
         View navHome = findViewById(R.id.nav_item_home);
@@ -345,7 +352,10 @@ public class ResidentMainActivity extends AppCompatActivity {
         findViewById(R.id.dot_nav_home).setVisibility(home ? View.VISIBLE : View.GONE);
         findViewById(R.id.dot_nav_projects).setVisibility(form ? View.VISIBLE : View.GONE);
         findViewById(R.id.dot_nav_pending).setVisibility(pending ? View.VISIBLE : View.GONE);
-        findViewById(R.id.container_merged_header).setVisibility(form ? View.GONE : View.VISIBLE);
+        findViewById(R.id.btn_header_back).setVisibility(home ? View.GONE : View.VISIBLE);
+        ((TextView) findViewById(R.id.title_text)).setText(home ? R.string.resident_title
+                : form ? R.string.header_title_form : pending ? R.string.header_title_pending
+                : R.string.header_title_tracking);
     }
 
     IncidentPhotoUiBridge photoBridge() { return photoBridge; }

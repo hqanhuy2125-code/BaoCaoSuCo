@@ -137,7 +137,7 @@
     <string name="tracking_handler">Phụ trách: %1$s</string>
     <string name="tracking_step_new">Mới</string>
     <string name="tracking_step_assigned">Phân công</string>
-    <string name="tracking_step_progress">Đang xử lý</string>
+    <string name="tracking_step_progress">Xử lý</string>
     <string name="tracking_step_done">Hoàn tất</string>
     <string name="tracking_step_closed">Đóng</string>
     <string name="nav_pending">Xác nhận</string>
@@ -166,6 +166,7 @@
     <string name="account_row_pending">Sự cố cần xác nhận</string>
     <string name="account_section_settings">Cài đặt</string>
     <string name="account_member_since">Thành viên từ %1$s</string>
+    <string name="account_stat_new">Mới</string>
     <string name="account_stat_pending_confirm">Chờ xác nhận</string>
     <string name="account_back">Quay lại</string>
     <string name="account_copy_email">Sao chép email</string>
@@ -205,4 +206,14 @@
     <string name="account_logout_confirm">Bạn có chắc muốn đăng xuất khỏi tài khoản này?</string>
     <string name="profile_manager_incidents_title">Quản lý sự cố</string>
     <string name="profile_manager_incidents_subtitle">Xem danh sách sự cố, quá hạn và phân công</string>
+    <string name="resident_filter_new">Mới</string>
+    <string name="resident_filter_done">Hoàn tất</string>
+    <string name="empty_filtered_title">Không có sự cố phù hợp</string>
+    <string name="empty_filtered_sub">Thử bỏ bộ lọc hoặc đổi từ khóa tìm kiếm.</string>
+    <string name="header_title_tracking">Theo dõi</string>
+    <string name="header_title_form">Báo sự cố</string>
+    <string name="header_title_pending">Xác nhận</string>
+    <string name="header_back">Quay lại</string>
+    <string name="paging_stop">Dừng tải</string>
+    <string name="paging_more">Tải thêm</string>
 </resources>

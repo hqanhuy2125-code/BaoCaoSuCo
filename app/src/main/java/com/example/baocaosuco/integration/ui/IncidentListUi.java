@@ -194,16 +194,22 @@ public final class IncidentListUi {
         pagingStatus = new TextView(list.getContext());
         pagingStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         strip.addView(pagingStatus);
-        pagingAction = new MaterialButton(list.getContext());
+        pagingAction = new MaterialButton(list.getContext(), null,
+                androidx.appcompat.R.attr.borderlessButtonStyle);
+        pagingAction.setMinHeight(Math.round(48 * list.getResources().getDisplayMetrics().density));
+        pagingAction.setTextColor(androidx.core.content.ContextCompat.getColor(
+                list.getContext(), R.color.f7_nav_active));
         pagingAction.setOnClickListener(v -> nextOrStop.run());
         strip.addView(pagingAction, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         container.addView(strip, container.indexOfChild(content));
     }
 
     public void showPage(List<IncidentSnapshot> result, boolean hasMore, boolean loadingMore) {
         busy(false);
         showRows(result);
+        // Nothing yet but still loading: show neither a list nor the "no incidents" state.
+        if (result.isEmpty() && loadingMore) empty.setVisibility(View.GONE);
         if (manager) {
             // Only a name + held-count summary is kept, for the Phân công suggestions.
             com.google.firebase.auth.FirebaseUser user =
@@ -217,7 +223,7 @@ public final class IncidentListUi {
         pagingStatus.setText(loadingMore ? "Đang tải sự cố…" : hasMore
                 ? "Đã tải " + result.size() + " sự cố · Có thể còn kết quả"
                 : "Đã tải " + result.size() + " sự cố · Đã hết kết quả");
-        pagingAction.setText(loadingMore ? "Dừng tải" : "Tải thêm");
+        pagingAction.setText(loadingMore ? R.string.paging_stop : R.string.paging_more);
         pagingAction.setVisibility(loadingMore || hasMore ? View.VISIBLE : View.GONE);
     }
 
@@ -253,6 +259,17 @@ public final class IncidentListUi {
         error.setVisibility(View.VISIBLE);
     }
 
+    /** The resident empty state tells "nothing matches" apart from "nothing reported yet". */
+    private void bindEmptyText(boolean filtered) {
+        TextView title = empty.findViewById(R.id.tv_empty_title);
+        TextView sub = empty.findViewById(R.id.tv_empty_sub);
+        View create = empty.findViewById(R.id.btn_empty_create);
+        if (title == null || sub == null || create == null) return;
+        title.setText(filtered ? R.string.empty_filtered_title : R.string.empty_incidents);
+        sub.setText(filtered ? R.string.empty_filtered_sub : R.string.empty_incidents_sub);
+        create.setVisibility(filtered ? View.GONE : View.VISIBLE);
+    }
+
     private void render() {
         if (!loaded) return;
         String query = search.getText().toString().trim().toLowerCase(Locale.ROOT);
@@ -267,6 +284,7 @@ public final class IncidentListUi {
         }
         if (manager) sort.sort(matching);
         adapter.setItems(matching);
+        if (!manager) bindEmptyText(!rows.isEmpty() && matching.isEmpty());
         empty.setVisibility(matching.isEmpty() ? View.VISIBLE : View.GONE);
         list.setVisibility(matching.isEmpty() ? View.GONE : View.VISIBLE);
     }

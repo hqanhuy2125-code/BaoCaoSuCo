@@ -139,10 +139,11 @@
             android:textColor="@color/white"
             android:textSize="16sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/pink_primary"
+            app:backgroundTint="@color/f7_button_primary"
             app:cornerRadius="14dp" />
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_acc_rows"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_l"

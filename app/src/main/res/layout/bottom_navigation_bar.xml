@@ -71,8 +71,7 @@
                 app:autoSizeTextType="uniform"
                 android:maxLines="1"
                 android:text="@string/nav_home"
-                android:textColor="@color/f7_nav_active"
-                android:textStyle="bold" />
+                android:textColor="@color/f7_nav_active" />
 
             <!-- Active Dot Indicator -->
             <View

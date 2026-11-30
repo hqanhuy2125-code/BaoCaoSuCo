@@ -134,6 +134,15 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
                     button.getContext(), R.color.f7_photo_button_fg));
         }
 
+        // The gallery button is the secondary action: outlined, same colour family.
+        btnGalleryDynamic.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.TRANSPARENT));
+        btnGalleryDynamic.setStrokeColor(androidx.appcompat.content.res.AppCompatResources
+                .getColorStateList(requireContext(), R.color.f7_button_primary));
+        btnGalleryDynamic.setStrokeWidth(Math.round(2 * getResources().getDisplayMetrics().density));
+        btnGalleryDynamic.setTextColor(androidx.core.content.ContextCompat.getColor(
+                requireContext(), R.color.f7_nav_active));
+
         message = new TextView(requireContext());
         message.setId(R.id.incident_form_message);
         message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);

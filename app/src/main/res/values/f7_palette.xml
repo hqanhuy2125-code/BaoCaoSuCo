@@ -18,4 +18,6 @@
     <color name="f7_closed_fg">#544477</color>
     <color name="f7_closed_bg">#EAE3F7</color>
     <item name="f7_manager_sort" type="id" />
+    <color name="f7_card_stroke">#40746D79</color>
+    <color name="f7_button_primary">#C8304D</color>
 </resources>

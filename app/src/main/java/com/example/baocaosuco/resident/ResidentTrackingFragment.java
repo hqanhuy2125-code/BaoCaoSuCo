@@ -186,35 +186,50 @@ public class ResidentTrackingFragment extends Fragment {
             RecyclerView.ViewHolder holder = generic.createViewHolder(list, 0);
             generic.bindViewHolder(holder, i);
 
+            // One joined block: deadline pill, step bar and the unchanged incident card.
+            com.google.android.material.card.MaterialCardView block =
+                    new com.google.android.material.card.MaterialCardView(requireContext());
+            block.setRadius(getResources().getDimension(R.dimen.radius_l));
+            block.setCardElevation(dp(2));
+            block.setStrokeWidth(dp(1));
+            block.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.f7_card_stroke));
+            block.setCardBackgroundColor(onSurfaceColor(com.google.android.material.R.attr.colorSurface));
+            LinearLayout.LayoutParams blockParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            blockParams.bottomMargin = dp(12);
+            block.setLayoutParams(blockParams);
+
             LinearLayout row = new LinearLayout(requireContext());
             row.setOrientation(LinearLayout.VERTICAL);
-            row.setPadding(0, 0, 0, dp(8));
+            row.setPadding(dp(8), dp(8), dp(8), 0);
 
-            // Countdown pill (colour + words) and the person in charge.
             LinearLayout top = new LinearLayout(requireContext());
             top.setOrientation(LinearLayout.HORIZONTAL);
             top.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            top.setPadding(dp(4), dp(8), dp(4), dp(8));
+            top.setPadding(dp(8), dp(4), dp(8), dp(4));
             top.addView(pill(incident, now));
-            String handler = incident.getAssignedTo();
-            if (handler != null && !handler.trim().isEmpty()) {
-                TextView who = new TextView(requireContext());
-                who.setText(getString(R.string.tracking_handler, handler));
-                who.setTextSize(12);
-                who.setMaxLines(2);
-                who.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                who.setPadding(dp(8), 0, 0, 0);
-                who.setTextColor(onSurfaceVariant());
-                top.addView(who, new LinearLayout.LayoutParams(0,
-                        ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            }
+            // The person in charge is already shown by the card itself.
             row.addView(top);
             row.addView(stepTracker(TrackedIncidents.stepOf(incident.getStatus())));
+
+            // The card keeps its content and click; only its own frame and badge go, because the
+            // block draws the frame and the pill already says "Quá hạn".
+            if (holder.itemView instanceof com.google.android.material.card.MaterialCardView) {
+                com.google.android.material.card.MaterialCardView card =
+                        (com.google.android.material.card.MaterialCardView) holder.itemView;
+                card.setStrokeWidth(0);
+                card.setCardElevation(0f);
+                card.setCardBackgroundColor(android.graphics.Color.TRANSPARENT);
+            }
+            View overdueBadge = holder.itemView.findViewById(R.id.tv_overdue_badge);
+            if (overdueBadge != null) overdueBadge.setVisibility(View.GONE);
+            ViewGroup.LayoutParams own = holder.itemView.getLayoutParams();
             LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            cardParams.topMargin = dp(8);
+            if (own instanceof ViewGroup.MarginLayoutParams) cardParams.bottomMargin = 0;
             row.addView(holder.itemView, cardParams);
-            list.addView(row);
+            block.addView(row);
+            list.addView(block);
         }
     }
 
@@ -226,6 +241,12 @@ public class ResidentTrackingFragment extends Fragment {
         android.util.TypedValue value = new android.util.TypedValue();
         requireContext().getTheme().resolveAttribute(
                 com.google.android.material.R.attr.colorOnSurfaceVariant, value, true);
+        return value.data;
+    }
+
+    private int onSurfaceColor(int attr) {
+        android.util.TypedValue value = new android.util.TypedValue();
+        requireContext().getTheme().resolveAttribute(attr, value, true);
         return value.data;
     }
 
@@ -304,6 +325,7 @@ public class ResidentTrackingFragment extends Fragment {
             label.setTextSize(10.5f);
             label.setGravity(android.view.Gravity.CENTER);
             label.setMaxLines(2);
+            label.setPadding(dp(3), 0, dp(3), 0);
             label.setTextColor(current ? on : onSurfaceVariant());
             if (current) label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
             column.addView(label, new LinearLayout.LayoutParams(

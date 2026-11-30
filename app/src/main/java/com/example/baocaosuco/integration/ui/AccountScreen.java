@@ -108,6 +108,12 @@ public final class AccountScreen {
         ((TextView) activity.findViewById(R.id.tv_acc_app_title)).setText(R.string.account_section_settings);
         styleResidentLogout();
         arrangeResidentBody();
+        int stroke = androidx.core.content.ContextCompat.getColor(activity, R.color.f7_card_stroke);
+        for (int id : new int[]{R.id.card_acc_overview, R.id.card_acc_rows, R.id.card_acc_appearance,
+                R.id.card_acc_about, R.id.card_acc_workflow, R.id.card_acc_faq}) {
+            ((com.google.android.material.card.MaterialCardView) activity.findViewById(id))
+                    .setStrokeColor(stroke);
+        }
 
         LayoutInflater inflater = LayoutInflater.from(activity);
         LinearLayout faq = activity.findViewById(R.id.acc_faq_container);
@@ -365,7 +371,7 @@ public final class AccountScreen {
     private void bindCounts(List<IncidentSnapshot> rows) {
         AccountSummary summary = AccountSummary.count(rows, System.currentTimeMillis());
         grid.removeAllViews();
-        grid.setColumnCount(manager ? 2 : 3);
+        grid.setColumnCount(2);
         if (manager) {
             addStat(R.string.account_stat_open, summary.open());
             addStat(R.string.account_stat_overdue, summary.overdue());
@@ -373,11 +379,14 @@ public final class AccountScreen {
             configureAction(R.string.account_action_manager, summary.unassigned(),
                     ManagerMainActivity.class, R.id.chip_mgr_pending);
         } else {
+            // Mới + Đang xử lý (assigned or in progress) = the count on the Theo dõi tab.
+            addStat(R.string.account_stat_new, summary.unassigned(),
+                    v -> openResidentTarget(TARGET_TRACKING));
             addStat(R.string.account_stat_in_progress, summary.inProgress(),
                     v -> openResidentTarget(TARGET_TRACKING));
             addStat(R.string.account_stat_pending_confirm, summary.awaitingConfirmation(),
                     v -> openResidentTarget(TARGET_PENDING));
-            addStat(R.string.account_stat_closed, summary.closed(), v -> openResidentFilter(R.id.chip_completed));
+            addStat(R.string.account_stat_closed, summary.closed(), v -> openResidentFilter(R.id.chip_mgr_closed));
             action.setVisibility(View.GONE);
         }
         skeleton.setVisibility(View.GONE);
