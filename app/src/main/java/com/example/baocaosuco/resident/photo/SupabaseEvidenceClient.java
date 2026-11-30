@@ -26,8 +26,10 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -65,8 +67,8 @@ public final class SupabaseEvidenceClient {
         private final int bytes;
         private final String createdAt;
 
-        private Evidence(String id, String incidentId, Kind kind,
-                         String uploadedBy, int bytes, String createdAt) {
+        Evidence(String id, String incidentId, Kind kind,
+                 String uploadedBy, int bytes, String createdAt) {
             this.id = id;
             this.incidentId = incidentId;
             this.kind = kind;
@@ -147,18 +149,73 @@ public final class SupabaseEvidenceClient {
         });
     }
 
+    /** Reconcile an ambiguous upload by checking metadata and the actual private JPEG. */
+    public void uploadPendingReported(PendingReportedPhoto pending, Callback<Evidence> callback) {
+        submit(pending.incidentId, callback, (token, uid) -> {
+            if (!uid.equals(pending.owner)) throw new GatewayFailure(Error.AUTH_REQUIRED);
+            byte[] jpeg;
+            try {
+                jpeg = pending.read();
+            } catch (IOException localFailure) {
+                throw new GatewayFailure(Error.VALIDATION);
+            }
+            String query = "?incidentId=" + pending.incidentId;
+            return reconcileReportedUpload(() -> {
+                ensureSession(uid);
+                return matchReportedPhoto(pending.incidentId, query, token, uid, jpeg);
+            }, () -> {
+                ensureSession(uid);
+                JSONObject root = requestJson("POST", query + "&kind=REPORTED", token, jpeg);
+                Evidence saved = parseEvidence(root.getJSONObject("item"), pending.incidentId);
+                if (saved.kind != Kind.REPORTED || !uid.equals(saved.uploadedBy) || saved.bytes != jpeg.length) {
+                    throw new GatewayFailure(Error.UNCONFIRMED);
+                }
+                return saved;
+            });
+        });
+    }
+
+    static Evidence reconcileReportedUpload(Callable<Evidence> lookup, Callable<Evidence> upload) throws Exception {
+        Evidence existing = lookup.call();
+        if (existing != null) return existing;
+        try {
+            return upload.call();
+        } catch (GatewayFailure failure) {
+            if (failure.error != Error.CONFLICT) throw failure;
+            existing = lookup.call();
+            if (existing == null) throw new GatewayFailure(Error.UNCONFIRMED);
+            return existing;
+        }
+    }
+
+    private Evidence matchReportedPhoto(String incidentId, String query, String token, String uid, byte[] jpeg)
+            throws Exception {
+        for (Evidence item : listEvidence(incidentId, token)) {
+            if (item.kind != Kind.REPORTED) continue;
+            ensureSession(uid);
+            if (!uid.equals(item.uploadedBy) || item.bytes != jpeg.length
+                    || !Arrays.equals(jpeg, requestBytes(query + "&photoId=" + item.id, token))) {
+                throw new GatewayFailure(Error.CONFLICT);
+            }
+            return item;
+        }
+        return null;
+    }
+
     /** Reads only metadata. The images remain private until separately downloaded. */
     public boolean list(String incidentId, Callback<List<Evidence>> callback) {
-        return submit(incidentId, callback, (token, uid) -> {
-            JSONObject root = requestJson("GET", "?incidentId=" + incidentId, token, null);
-            JSONArray items = root.getJSONArray("items");
-            List<Evidence> list = new ArrayList<>();
-            if (items.length() > 2) throw new IOException("Unexpected evidence count");
-            for (int i = 0; i < items.length(); i++) {
-                list.add(parseEvidence(items.getJSONObject(i), incidentId));
-            }
-            return Collections.unmodifiableList(list);
-        });
+        return submit(incidentId, callback, (token, uid) -> listEvidence(incidentId, token));
+    }
+
+    private List<Evidence> listEvidence(String incidentId, String token) throws Exception {
+        JSONObject root = requestJson("GET", "?incidentId=" + incidentId, token, null);
+        JSONArray items = root.getJSONArray("items");
+        List<Evidence> list = new ArrayList<>();
+        if (items.length() > 2) throw new IOException("Unexpected evidence count");
+        for (int i = 0; i < items.length(); i++) {
+            list.add(parseEvidence(items.getJSONObject(i), incidentId));
+        }
+        return Collections.unmodifiableList(list);
     }
 
     /**
@@ -287,7 +344,7 @@ public final class SupabaseEvidenceClient {
         }
     }
 
-    private static final class GatewayFailure extends Exception {
+    static final class GatewayFailure extends Exception {
         final Error error;
         GatewayFailure(Error error) { this.error = error; }
     }

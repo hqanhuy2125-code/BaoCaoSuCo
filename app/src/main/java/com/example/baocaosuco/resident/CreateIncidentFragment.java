@@ -1,6 +1,7 @@
 package com.example.baocaosuco.resident;
 
 import android.os.Bundle;
+import android.net.Uri;
 import android.util.AtomicFile;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -32,7 +33,9 @@ import com.example.baocaosuco.resident.photo.IncidentPhotoUiBridge;
 import com.example.baocaosuco.resident.photo.IncidentPhotoViewBinder;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
+import com.example.baocaosuco.resident.photo.PendingReportedPhoto;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -62,14 +65,14 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
     private IncidentPhotoViewBinder photoViewBinder;
     private boolean submitting;
     private boolean uploading;
-    private boolean retryPhoto = true;
     private String savedIncident;
-    private String savedOwner;
     private String draftOwner;
     private String submission;
     private NewIncidentInput submittedInput;
     private boolean draftUnreadable;
     private AtomicFile draftFile;
+    private PendingReportedPhoto pendingPhoto;
+    private MaterialButton discardPending;
     private SupabaseEvidenceClient evidence;
     private FirebaseAuth.AuthStateListener authListener;
     private TextView message;
@@ -89,18 +92,18 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
         ivCapturedPhoto = view.findViewById(R.id.iv_captured_photo);
         btnRemovePhoto = view.findViewById(R.id.btn_remove_photo);
 
-        if (savedInstanceState != null) {
-            savedIncident = savedInstanceState.getString("evidence_incident");
-            savedOwner = savedInstanceState.getString("evidence_owner");
-            retryPhoto = savedInstanceState.getBoolean("evidence_retry", true);
-        }
+        savedIncident = null;
+        pendingPhoto = null;
+        submission = null;
+        submittedInput = null;
+        draftUnreadable = false;
+        draftFile = null;
         draftOwner = savedInstanceState == null ? currentUid()
                 : savedInstanceState.getString("evidence_draft_owner", currentUid());
         authListener = auth -> {
             if (draftOwner != null && !draftOwner.equals(currentUid())) {
                 if (evidence != null) evidence.close();
                 uploading = false;
-                retryPhoto = false;
                 photoBridge.clearSelected();
                 showMessage(savedIncident == null ? "Phiên đăng nhập đã thay đổi."
                         : "Phiên đăng nhập đã thay đổi. Báo cáo đã lưu.");
@@ -108,7 +111,7 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
             }
         };
         coordinator = new ResidentIncidentCoordinator(new FirebaseIncidentRepository().resident(), this);
-        if (draftOwner != null && draftOwner.equals(currentUid()) && savedIncident == null) {
+        if (draftOwner != null && draftOwner.equals(currentUid())) {
             File privateDir = requireContext().getNoBackupFilesDir();
             draftFile = new AtomicFile(new File(privateDir, "resident-submit-" + android.net.Uri.encode(draftOwner)));
             restoreSubmission();
@@ -138,6 +141,19 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
         message.setId(R.id.incident_form_message);
         message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         formContainer.addView(message, index + 2);
+        discardPending = new MaterialButton(requireContext(), null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        discardPending.setText("Bỏ ảnh chờ gửi");
+        discardPending.setVisibility(View.GONE);
+        discardPending.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
+                .setMessage("Bỏ ảnh đang chờ gửi trên thiết bị? Báo cáo đã lưu vẫn được giữ.")
+                .setNegativeButton("Giữ ảnh", null)
+                .setPositiveButton("Bỏ ảnh", (dialog, which) -> {
+                    if (draftOwner.equals(currentUid()) && !uploading && savedIncident != null) {
+                        finishSubmission("Đã lưu báo cáo. Đã bỏ ảnh chờ gửi trên thiết bị.");
+                    }
+                }).show());
+        formContainer.addView(discardPending, index + 3);
         showMessage("Ảnh xem trước được giữ trên thiết bị.");
         ResidentMainActivity host = (ResidentMainActivity) requireActivity();
         photoBridge = host.photoBridge();
@@ -176,7 +192,7 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
         refreshPhotoAccess();
 
         if (savedIncident != null) {
-            showMessage(savedInstanceState.getString("evidence_message", "Báo cáo đã lưu. Có thể gửi lại ảnh."));
+            showMessage("Báo cáo đã lưu. Ảnh đang chờ gửi trên thiết bị.");
         } else if (draftUnreadable) {
             showMessage("Không thể đọc báo cáo đang chờ trên thiết bị. Hãy mở lại màn hình để thử lại.");
         } else if (submission != null) {
@@ -230,10 +246,22 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
             return;
         }
         String id = UUID.randomUUID().toString();
-        if (!persistSubmission(id, input)) {
+        Uri uri = photoBridge.currentUri();
+        PendingReportedPhoto picked = null;
+        if (uri != null) {
+            picked = new PendingReportedPhoto(requireContext(), draftOwner, id);
+            try {
+                picked.stage(requireContext(), uri);
+            } catch (IOException failure) {
+                showMessage("Không thể giữ ảnh để gửi. Hãy chọn lại ảnh và thử lại.");
+                return;
+            }
+        }
+        if (!persistSubmission(id, input, picked != null, false)) {
             showMessage("Không thể lưu báo cáo đang chờ trên thiết bị. Hãy thử lại.");
             return;
         }
+        pendingPhoto = picked;
         submission = id;
         submittedInput = input;
         coordinator.submit(input, id);
@@ -247,6 +275,10 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
                     draft.getString("location"), draft.getString("priority"));
             submission = id;
             submittedInput = input;
+            if (draft.optBoolean("pendingPhoto")) {
+                pendingPhoto = new PendingReportedPhoto(requireContext(), draftOwner, id);
+                if (draft.optBoolean("reportSaved")) savedIncident = id;
+            }
         } catch (FileNotFoundException absent) {
             draftUnreadable = draftFile.getBaseFile().exists();
         } catch (IOException | JSONException | IllegalArgumentException invalid) {
@@ -254,12 +286,13 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
         }
     }
 
-    private boolean persistSubmission(String id, NewIncidentInput input) {
+    private boolean persistSubmission(String id, NewIncidentInput input, boolean hasPhoto, boolean reportSaved) {
         FileOutputStream stream = null;
         try {
             JSONObject draft = new JSONObject().put("id", id).put("title", input.getTitle())
                     .put("description", input.getDescription()).put("location", input.getLocation())
-                    .put("priority", input.getPriority());
+                    .put("priority", input.getPriority()).put("pendingPhoto", hasPhoto)
+                    .put("reportSaved", reportSaved);
             byte[] expected = draft.toString().getBytes(StandardCharsets.UTF_8);
             stream = draftFile.startWrite();
             stream.write(expected);
@@ -275,12 +308,7 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
     @Override
     public void onSaveInstanceState(@NonNull Bundle state) {
         super.onSaveInstanceState(state);
-        state.putString("evidence_incident", savedIncident);
-        state.putString("evidence_owner", savedOwner);
         state.putString("evidence_draft_owner", draftOwner);
-        state.putBoolean("evidence_retry", retryPhoto);
-        if (message != null && savedIncident != null) state.putString("evidence_message",
-                uploading ? "Báo cáo đã lưu. Chưa xác nhận ảnh; có thể thử lại." : message.getText().toString());
     }
 
     @Override
@@ -315,7 +343,7 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
                 && draftOwner != null && draftOwner.equals(currentUid());
         boolean persisted = savedIncident != null;
         boolean editable = verified && !busy && !persisted && submission == null && !draftUnreadable;
-        photoViewBinder.setResidentVerified(verified && !busy && !persisted);
+        photoViewBinder.setResidentVerified(editable);
         etTitle.setEnabled(editable);
         etLocation.setEnabled(editable);
         etDesc.setEnabled(editable);
@@ -323,11 +351,10 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
             rgPriority.getChildAt(i).setEnabled(editable);
         }
         pbLoading.setVisibility(busy ? View.VISIBLE : View.GONE);
-        if (persisted) btnSubmit.setText("Thử gửi lại ảnh");
+        if (persisted) btnSubmit.setText(uploading ? "Đang gửi ảnh…" : "Thử gửi lại ảnh");
         else if (submission != null) btnSubmit.setText("Thử gửi lại báo cáo");
-        btnSubmit.setEnabled(verified && !busy && !draftUnreadable && (!persisted
-                || (retryPhoto && savedOwner != null && savedOwner.equals(currentUid())
-                    && photoBridge.currentUri() != null)));
+        btnSubmit.setEnabled(verified && !busy && !draftUnreadable && (!persisted || pendingPhoto != null));
+        discardPending.setVisibility(verified && persisted && pendingPhoto != null && !busy ? View.VISIBLE : View.GONE);
     }
 
     private void showMessage(String text) { message.setText(text); }
@@ -340,19 +367,26 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
 
     @Override
     public void onSaved(IncidentSnapshot incident) {
+        if (submission == null || !submission.equals(incident.getId())
+                || !draftOwner.equals(incident.getResidentId()) || !draftOwner.equals(currentUid())) return;
         savedIncident = incident.getId();
-        savedOwner = incident.getResidentId();
-        if (submission != null && submission.equals(savedIncident) && draftOwner.equals(savedOwner)) {
-            draftFile.delete();
-        }
-        submission = null;
-        submittedInput = null;
-        if (photoBridge.currentUri() == null) {
-            Toast.makeText(requireContext(), "Đã lưu báo cáo.", Toast.LENGTH_SHORT).show();
-            ((ResidentMainActivity) requireActivity()).switchToHome();
+        if (pendingPhoto == null) {
+            finishSubmission("Đã lưu báo cáo.");
             return;
         }
+        // A failure to record this hint still leaves the original attempt available for reconciliation.
+        persistSubmission(submission, submittedInput, true, true);
         uploadEvidence();
+    }
+
+    private void finishSubmission(String result) {
+        draftFile.delete();
+        if (pendingPhoto != null) pendingPhoto.delete();
+        submission = null;
+        submittedInput = null;
+        pendingPhoto = null;
+        Toast.makeText(requireContext(), result, Toast.LENGTH_LONG).show();
+        ((ResidentMainActivity) requireActivity()).switchToHome();
     }
 
     private String currentUid() {
@@ -361,31 +395,22 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
     }
 
     private void uploadEvidence() {
-        if (uploading || savedIncident == null || !retryPhoto
-                || savedOwner == null || !savedOwner.equals(currentUid())) return;
-        android.net.Uri uri = photoBridge.currentUri();
-        if (uri == null) {
-            showMessage("Báo cáo đã lưu. Ảnh xem trước không còn trên thiết bị.");
-            renderBusy();
-            return;
-        }
+        if (uploading || savedIncident == null || pendingPhoto == null || !draftOwner.equals(currentUid())) return;
         if (evidence == null) evidence = new SupabaseEvidenceClient(requireContext());
         uploading = true;
         showMessage("Báo cáo đã lưu. Đang gửi ảnh…");
         renderBusy();
-        evidence.upload(savedIncident, SupabaseEvidenceClient.Kind.REPORTED, uri,
+        evidence.uploadPendingReported(pendingPhoto,
                 new SupabaseEvidenceClient.Callback<SupabaseEvidenceClient.Evidence>() {
             @Override public void onSuccess(SupabaseEvidenceClient.Evidence data) {
                 uploading = false;
-                retryPhoto = false;
-                Toast.makeText(requireContext(), "Đã lưu báo cáo và ảnh.", Toast.LENGTH_SHORT).show();
-                ((ResidentMainActivity) requireActivity()).switchToHome();
+                finishSubmission("Đã lưu báo cáo và ảnh.");
             }
 
             @Override public void onError(SupabaseEvidenceClient.Error error) {
                 uploading = false;
-                retryPhoto = EvidenceUiText.canRetry(error);
-                showMessage("Báo cáo đã lưu. " + EvidenceUiText.error(error));
+                showMessage("Báo cáo đã lưu. Chưa xác nhận ảnh. " + EvidenceUiText.error(error)
+                        + " Ảnh chờ được giữ trên thiết bị. Mở lại mục Báo sự cố để gửi lại.");
                 renderBusy();
             }
         });

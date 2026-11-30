@@ -117,6 +117,18 @@ public class ManagerDetailActivity extends AppCompatActivity implements ManagerI
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        evidence.setForeground(true);
+    }
+
+    @Override
+    protected void onStop() {
+        evidence.setForeground(false);
+        super.onStop();
+    }
+
+    @Override
     protected void onDestroy() {
         evidence.close();
         super.onDestroy();

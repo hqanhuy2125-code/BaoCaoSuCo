@@ -96,8 +96,11 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
                 tvOverdueBadge.setVisibility(View.GONE);
             }
 
-            tvTimestamp.setText(IncidentUiText.time(item.getCreatedAtMillis())
-                    + "\nHạn: " + IncidentUiText.time(item.getDueAtMillis()));
+            if (isManager) {
+                tvTimestamp.setText("Hạn xử lý: " + IncidentUiText.time(item.getDueAtMillis()));
+            } else {
+                tvTimestamp.setText("Đã gửi: " + IncidentUiText.time(item.getCreatedAtMillis()));
+            }
 
             String handler = item.getAssignedTo();
             if (handler != null && !handler.trim().isEmpty()) {
