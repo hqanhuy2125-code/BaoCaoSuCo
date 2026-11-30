@@ -133,22 +133,112 @@
             android:id="@+id/btn_acc_report_new"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_s"
-            android:minHeight="@dimen/account_touch_target"
+            android:layout_marginBottom="@dimen/spacing_l"
+            android:minHeight="56dp"
             android:text="@string/account_report_new"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold"
             app:backgroundTint="@color/pink_primary"
             app:cornerRadius="14dp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_acc_open_pending"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_l"
-            android:minHeight="@dimen/account_touch_target"
-            android:text="@string/account_open_pending" />
+            app:cardCornerRadius="@dimen/radius_l"
+            app:cardElevation="2dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="?attr/colorOnSurface"
+            app:cardBackgroundColor="?attr/colorSurface">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/spacing_l"
+                android:paddingEnd="@dimen/spacing_l">
+
+                <LinearLayout
+                    android:id="@+id/row_acc_tracking"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="@dimen/account_icon_size"
+                        android:layout_height="@dimen/account_icon_size"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_nav_tracking"
+                        app:tint="@color/pink_primary" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_m"
+                        android:layout_weight="1"
+                        android:text="@string/account_row_tracking"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="@dimen/text_body" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:alpha="0.18"
+                    android:background="?attr/colorOnSurface" />
+
+                <LinearLayout
+                    android:id="@+id/btn_acc_open_pending"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="@dimen/account_icon_size"
+                        android:layout_height="@dimen/account_icon_size"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_nav_pending"
+                        app:tint="@color/pink_primary" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_m"
+                        android:layout_weight="1"
+                        android:text="@string/account_row_pending"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="@dimen/text_body" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_acc_faq"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_l"
@@ -199,6 +289,7 @@
 
     <!-- Workflow -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_acc_workflow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/spacing_l"
@@ -271,6 +362,7 @@
 
     <!-- Appearance -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_acc_appearance"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/spacing_l"
@@ -300,6 +392,7 @@
                     app:tint="@color/pink_primary" />
 
                 <TextView
+                    android:id="@+id/tv_acc_app_title"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_s"
@@ -319,11 +412,41 @@
                 android:text="@string/account_dark_mode"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/text_body" />
+
+            <LinearLayout
+                android:id="@+id/row_acc_copy_email"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/account_touch_target"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="@dimen/account_icon_size"
+                    android:layout_height="@dimen/account_icon_size"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_account_copy"
+                    app:tint="@color/pink_primary" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_s"
+                    android:layout_weight="1"
+                    android:text="@string/account_copy_email"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="@dimen/text_body" />
+            </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
     <!-- About -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_acc_about"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/spacing_l"

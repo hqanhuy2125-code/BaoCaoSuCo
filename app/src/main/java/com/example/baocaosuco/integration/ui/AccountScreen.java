@@ -54,6 +54,7 @@ public final class AccountScreen {
     public static final String EXTRA_OPEN_TARGET = "account_open_target";
     public static final String TARGET_PENDING = "pending";
     public static final String TARGET_CREATE = "create";
+    public static final String TARGET_TRACKING = "tracking";
 
     private final AppCompatActivity activity;
     private final boolean manager;
@@ -81,6 +82,9 @@ public final class AccountScreen {
 
     public static void attach(AppCompatActivity activity, String expectedRole) {
         AccountScreen screen = new AccountScreen(activity, User.ROLE_MANAGER.equals(expectedRole));
+        // Same as the system Back: closes this screen only, nothing about the session changes.
+        activity.findViewById(R.id.btn_acc_back).setOnClickListener(
+                v -> activity.getOnBackPressedDispatcher().onBackPressed());
         screen.bindIdentity(expectedRole);
         screen.bindStatic();
         screen.bindOverview();
@@ -96,6 +100,14 @@ public final class AccountScreen {
                 v -> openResidentTarget(TARGET_CREATE));
         activity.findViewById(R.id.btn_acc_open_pending).setOnClickListener(
                 v -> openResidentTarget(TARGET_PENDING));
+        activity.findViewById(R.id.row_acc_tracking).setOnClickListener(
+                v -> openResidentTarget(TARGET_TRACKING));
+        View copyRow = activity.findViewById(R.id.row_acc_copy_email);
+        copyRow.setVisibility(View.VISIBLE);
+        copyRow.setOnClickListener(v -> copyEmail());
+        ((TextView) activity.findViewById(R.id.tv_acc_app_title)).setText(R.string.account_section_settings);
+        styleResidentLogout();
+        arrangeResidentBody();
 
         LayoutInflater inflater = LayoutInflater.from(activity);
         LinearLayout faq = activity.findViewById(R.id.acc_faq_container);
@@ -105,6 +117,39 @@ public final class AccountScreen {
         addFaq(inflater, faq, R.string.faq_q2, activity.getString(R.string.faq_a2));
         addFaq(inflater, faq, R.string.faq_q3, activity.getString(R.string.faq_a3));
         addFaq(inflater, faq, R.string.faq_q4, activity.getString(R.string.faq_a4));
+    }
+
+    /** Resident order: overview, report button + shortcuts, settings, about, sign-out, process, FAQ. */
+    private void arrangeResidentBody() {
+        View overview = activity.findViewById(R.id.card_acc_overview);
+        if (!(overview.getParent() instanceof android.view.ViewGroup)) return;
+        android.view.ViewGroup root = (android.view.ViewGroup) overview.getParent();
+        View extras = activity.findViewById(R.id.acc_resident_extras);
+        View faq = activity.findViewById(R.id.card_acc_faq);
+        ((android.view.ViewGroup) faq.getParent()).removeView(faq);
+        View[] order = {overview, extras, activity.findViewById(R.id.card_acc_appearance),
+                activity.findViewById(R.id.card_acc_about), activity.findViewById(R.id.btn_acc_logout),
+                activity.findViewById(R.id.card_acc_workflow), faq};
+        for (View view : order) root.removeView(view);
+        for (View view : order) root.addView(view);
+        android.view.ViewGroup.LayoutParams params = order[4].getLayoutParams();
+        if (params instanceof android.view.ViewGroup.MarginLayoutParams) {
+            ((android.view.ViewGroup.MarginLayoutParams) params).bottomMargin =
+                    Math.round(16 * activity.getResources().getDisplayMetrics().density);
+        }
+    }
+
+    /** Outlined red sign-out button; the words and the dialog are unchanged. */
+    private void styleResidentLogout() {
+        com.google.android.material.button.MaterialButton logout =
+                activity.findViewById(R.id.btn_acc_logout);
+        int red = androidx.core.content.ContextCompat.getColor(activity, R.color.f7_warning);
+        logout.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.TRANSPARENT));
+        logout.setTextColor(red);
+        logout.setIconTint(android.content.res.ColorStateList.valueOf(red));
+        logout.setStrokeColor(android.content.res.ColorStateList.valueOf(red));
+        logout.setStrokeWidth(Math.round(2 * activity.getResources().getDisplayMetrics().density));
     }
 
     private void addFaq(LayoutInflater inflater, LinearLayout parent, int questionRes, String answer) {
@@ -165,9 +210,13 @@ public final class AccountScreen {
                         : R.string.profile_role_resident));
                 initial.setText(initialOf(user.getDisplayName(), dash));
                 if (user.getCreatedAt() != null) {
-                    created.setText(activity.getString(R.string.account_created_on,
-                            new SimpleDateFormat("dd/MM/yyyy", Locale.forLanguageTag("vi-VN"))
-                                    .format(new Date(user.getCreatedAt().toDate().getTime()))));
+                    Date when = new Date(user.getCreatedAt().toDate().getTime());
+                    Locale vi = Locale.forLanguageTag("vi-VN");
+                    created.setText(manager
+                            ? activity.getString(R.string.account_created_on,
+                                    new SimpleDateFormat("dd/MM/yyyy", vi).format(when))
+                            : activity.getString(R.string.account_member_since,
+                                    new SimpleDateFormat("MM/yyyy", vi).format(when)));
                 }
             }
 
@@ -225,9 +274,15 @@ public final class AccountScreen {
 
     private void addStep(LayoutInflater inflater, LinearLayout parent, int number, int titleRes,
                          int bodyRes, int actorRes) {
-        View step = inflater.inflate(R.layout.item_account_workflow_step, parent, false);
+        View step = inflater.inflate(manager ? R.layout.item_account_workflow_step
+                : R.layout.item_account_step_resident, parent, false);
+        if (!manager) {
+            ((TextView) step.findViewById(R.id.tv_step_number)).setText(String.valueOf(number));
+            if (number == 5) step.findViewById(R.id.step_connector).setVisibility(View.INVISIBLE);
+        }
         ((TextView) step.findViewById(R.id.tv_step_title)).setText(
-                activity.getString(R.string.account_step_title, number, activity.getString(titleRes)));
+                manager ? activity.getString(R.string.account_step_title, number, activity.getString(titleRes))
+                        : activity.getString(titleRes));
         ((TextView) step.findViewById(R.id.tv_step_body)).setText(bodyRes);
         ((TextView) step.findViewById(R.id.tv_step_role)).setText(
                 activity.getString(R.string.account_step_role, activity.getString(actorRes)));
@@ -310,6 +365,7 @@ public final class AccountScreen {
     private void bindCounts(List<IncidentSnapshot> rows) {
         AccountSummary summary = AccountSummary.count(rows, System.currentTimeMillis());
         grid.removeAllViews();
+        grid.setColumnCount(manager ? 2 : 3);
         if (manager) {
             addStat(R.string.account_stat_open, summary.open());
             addStat(R.string.account_stat_overdue, summary.overdue());
@@ -317,24 +373,44 @@ public final class AccountScreen {
             configureAction(R.string.account_action_manager, summary.unassigned(),
                     ManagerMainActivity.class, R.id.chip_mgr_pending);
         } else {
-            addStat(R.string.account_stat_reported, summary.reported());
-            addStat(R.string.account_stat_in_progress, summary.inProgress());
-            addStat(R.string.account_stat_awaiting, summary.awaitingConfirmation());
-            addStat(R.string.account_stat_closed, summary.closed());
-            configureAction(R.string.account_action_resident, summary.awaitingConfirmation(),
-                    ResidentMainActivity.class, 0);
+            addStat(R.string.account_stat_in_progress, summary.inProgress(),
+                    v -> openResidentTarget(TARGET_TRACKING));
+            addStat(R.string.account_stat_pending_confirm, summary.awaitingConfirmation(),
+                    v -> openResidentTarget(TARGET_PENDING));
+            addStat(R.string.account_stat_closed, summary.closed(), v -> openResidentFilter(R.id.chip_completed));
+            action.setVisibility(View.GONE);
         }
         skeleton.setVisibility(View.GONE);
         overviewError.setVisibility(View.GONE);
         overviewContent.setVisibility(View.VISIBLE);
     }
 
+    private void openResidentFilter(int chipId) {
+        Intent intent = new Intent(activity, ResidentMainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        intent.putExtra(EXTRA_OPEN_FILTER, chipId);
+        activity.startActivity(intent);
+        activity.finish();
+    }
+
     private void addStat(int labelRes, int value) {
+        addStat(labelRes, value, null);
+    }
+
+    private void addStat(int labelRes, int value, View.OnClickListener onClick) {
         View tile = LayoutInflater.from(activity).inflate(R.layout.item_account_stat, grid, false);
         ((TextView) tile.findViewById(R.id.tv_acc_stat_value)).setText(String.valueOf(value));
         ((TextView) tile.findViewById(R.id.tv_acc_stat_label)).setText(labelRes);
         tile.setContentDescription(activity.getString(R.string.account_stat_card_description,
                 activity.getString(labelRes), value));
+        if (onClick != null) {
+            android.util.TypedValue ripple = new android.util.TypedValue();
+            activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
+            tile.setBackgroundResource(ripple.resourceId);
+            tile.setClickable(true);
+            tile.setFocusable(true);
+            tile.setOnClickListener(onClick);
+        }
         GridLayout.LayoutParams params = new GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
         params.width = 0;

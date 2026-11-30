@@ -11,10 +11,23 @@
     android:paddingEnd="@dimen/spacing_l"
     android:paddingBottom="@dimen/spacing_2xl">
 
+    <ImageButton
+        android:id="@+id/btn_acc_back"
+        android:layout_width="@dimen/account_touch_target"
+        android:layout_height="@dimen/account_touch_target"
+        android:layout_gravity="start"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/account_back"
+        android:padding="12dp"
+        android:src="@drawable/ic_arrow_back"
+        app:tint="@color/white"
+        xmlns:app="http://schemas.android.com/apk/res-auto" />
+
     <TextView
         android:id="@+id/acc_initial"
         android:layout_width="@dimen/account_avatar_size"
         android:layout_height="@dimen/account_avatar_size"
+        android:layout_marginTop="-24dp"
         android:background="@drawable/bg_account_avatar"
         android:contentDescription="@string/profile_avatar_description"
         android:gravity="center"

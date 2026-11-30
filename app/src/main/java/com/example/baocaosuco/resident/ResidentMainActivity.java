@@ -46,6 +46,7 @@ public class ResidentMainActivity extends AppCompatActivity {
     private static final int TAB_HOME = 0;
     private static final int TAB_FORM = 1;
     private static final int TAB_PENDING = 2;
+    private static final int TAB_TRACKING = 3;
     private int selectedTab = TAB_HOME;
     private com.example.baocaosuco.integration.ui.IncidentListUi.PageLoader badgePages;
 
@@ -155,6 +156,7 @@ public class ResidentMainActivity extends AppCompatActivity {
         }
         navCreate.setOnClickListener(v -> switchToCreateIncident());
         findViewById(R.id.nav_item_pending).setOnClickListener(v -> showPending());
+        findViewById(R.id.nav_item_tracking).setOnClickListener(v -> showTracking());
         badgePages = new com.example.baocaosuco.integration.ui.IncidentListUi.PageLoader(
                 new com.example.baocaosuco.data.repository.FirebaseIncidentRepository().residentPages(),
                 new com.example.baocaosuco.integration.ui.IncidentListUi.PageLoader.Listener() {
@@ -214,6 +216,17 @@ public class ResidentMainActivity extends AppCompatActivity {
         loadFragment(new ResidentPendingFragment());
     }
 
+    /** The "Theo dõi" tab: the resident's open incidents with their deadline countdown. */
+    public void showTracking() {
+        Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (content instanceof ResidentTrackingFragment) return;
+        if (content instanceof CreateIncidentFragment
+                && (((CreateIncidentFragment) content).isSubmitting() || photoBridge.isBusy())) return;
+        photoBridge.clearSelected();
+        syncChrome(TAB_TRACKING);
+        loadFragment(new ResidentTrackingFragment());
+    }
+
     /** Draws the count kept by {@link PendingCountStore}; the store only holds a number. */
     void refreshPendingBadge() {
         TextView badge = findViewById(R.id.tv_nav_pending_badge);
@@ -264,6 +277,8 @@ public class ResidentMainActivity extends AppCompatActivity {
             pendingTarget = null;
             if (com.example.baocaosuco.integration.ui.AccountScreen.TARGET_PENDING.equals(target)) {
                 showPending();
+            } else if (com.example.baocaosuco.integration.ui.AccountScreen.TARGET_TRACKING.equals(target)) {
+                showTracking();
             } else if (com.example.baocaosuco.integration.ui.AccountScreen.TARGET_CREATE.equals(target)) {
                 switchToCreateIncident();
             }
@@ -297,6 +312,7 @@ public class ResidentMainActivity extends AppCompatActivity {
     private static int tabOf(Fragment content) {
         if (content instanceof CreateIncidentFragment) return TAB_FORM;
         if (content instanceof ResidentPendingFragment) return TAB_PENDING;
+        if (content instanceof ResidentTrackingFragment) return TAB_TRACKING;
         return TAB_HOME;
     }
 
@@ -310,10 +326,16 @@ public class ResidentMainActivity extends AppCompatActivity {
         boolean home = tab == TAB_HOME;
         boolean form = tab == TAB_FORM;
         boolean pending = tab == TAB_PENDING;
+        boolean tracking = tab == TAB_TRACKING;
         formBack.setEnabled(!home);
         findViewById(R.id.nav_item_home).setSelected(home);
         findViewById(R.id.nav_item_projects).setSelected(form);
         findViewById(R.id.nav_item_pending).setSelected(pending);
+        findViewById(R.id.nav_item_tracking).setSelected(tracking);
+        int trackingColor = ContextCompat.getColor(this, tracking ? R.color.f7_nav_active : R.color.f7_nav);
+        ((ImageView) findViewById(R.id.iv_nav_tracking)).setColorFilter(trackingColor);
+        ((TextView) findViewById(R.id.tv_nav_tracking)).setTextColor(trackingColor);
+        findViewById(R.id.dot_nav_tracking).setVisibility(tracking ? View.VISIBLE : View.GONE);
         int homeColor = ContextCompat.getColor(this, home ? R.color.f7_nav_active : R.color.f7_nav);
         ((ImageView) findViewById(R.id.iv_nav_home)).setColorFilter(homeColor);
         ((TextView) findViewById(R.id.tv_nav_home)).setTextColor(homeColor);
