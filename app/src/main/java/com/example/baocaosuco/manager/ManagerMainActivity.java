@@ -63,30 +63,8 @@ public class ManagerMainActivity extends AppCompatActivity {
         String initialName = getIntent().getStringExtra("displayName");
         setGreetingText(initialName);
 
-        AuthRepositories.get(this).getCurrentUser(new AuthRepository.Callback<User>() {
-            @Override
-            public void onSuccess(User user) {
-                if (isFinishing() || isDestroyed()) return;
-                if (user == null || !User.ROLE_MANAGER.equals(user.getRole())) {
-                    redirectToMain();
-                    return;
-                }
-                managerVerified = true;
-                if (user.getDisplayName() != null && !user.getDisplayName().trim().isEmpty()) {
-                    setGreetingText(user.getDisplayName());
-                    tvName.setText(user.getDisplayName());
-                }
-                if (user.getEmail() != null) {
-                    tvEmail.setText(user.getEmail());
-                }
-            }
-
-            @Override
-            public void onError(String message) {
-                if (isFinishing() || isDestroyed()) return;
-                redirectToMain();
-            }
-        });
+        findViewById(R.id.btn_profile_retry).setOnClickListener(v -> loadProfile());
+        loadProfile();
 
         ImageButton btnLogout = findViewById(R.id.logout_button);
         if (btnLogout != null) {
@@ -212,9 +190,53 @@ public class ManagerMainActivity extends AppCompatActivity {
     }
 
     private void loadFragment(Fragment fragment) {
-        getSupportFragmentManager().beginTransaction()
-                .replace(R.id.fragment_container, fragment)
-                .commit();
+        androidx.fragment.app.FragmentTransaction transaction =
+                getSupportFragmentManager().beginTransaction();
+        if (com.example.baocaosuco.integration.ui.UiMotion.enabled(this)) {
+            transaction.setCustomAnimations(R.anim.ui_fade_in, R.anim.ui_fade_out);
+        }
+        transaction.replace(R.id.fragment_container, fragment).commit();
+    }
+
+    private void loadProfile() {
+        findViewById(R.id.panel_profile_error).setVisibility(View.GONE);
+        AuthRepositories.get(this).getCurrentUser(new AuthRepository.Callback<User>() {
+            @Override
+            public void onSuccess(User user) {
+                if (isFinishing() || isDestroyed()) return;
+                if (com.example.baocaosuco.integration.ui.ProfileGate.afterRead(user != null,
+                        user == null ? null : user.getRole(), User.ROLE_MANAGER)
+                        != com.example.baocaosuco.integration.ui.ProfileGate.Outcome.OK) {
+                    redirectToMain();
+                    return;
+                }
+                managerVerified = true;
+                {
+                    String shown = com.example.baocaosuco.integration.ui.DisplayNameUi.friendly(
+                            user.getDisplayName(), user.getEmail(), getString(R.string.profile_role_manager));
+                    setGreetingText(shown);
+                    tvName.setText(shown);
+                }
+                if (user.getEmail() != null) {
+                    tvEmail.setText(user.getEmail());
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
+                // A failed read (network, timeout) keeps the user here with a retry; the
+                // wrong-role and missing-profile cases above still go back as before.
+                if (com.example.baocaosuco.integration.ui.ProfileGate.afterError()
+                        == com.example.baocaosuco.integration.ui.ProfileGate.Outcome.RETRY) {
+                    showProfileError();
+                }
+            }
+        });
+    }
+
+    private void showProfileError() {
+        findViewById(R.id.panel_profile_error).setVisibility(View.VISIBLE);
     }
 
     private void redirectToMain() {

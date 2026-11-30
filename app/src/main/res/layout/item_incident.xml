@@ -4,7 +4,7 @@
     android:id="@+id/card_incident"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/spacing_m"
+    android:layout_marginBottom="@dimen/spacing_s"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
@@ -18,7 +18,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/spacing_l">
+        android:padding="@dimen/spacing_m">
 
         <!-- Top Badges Bar: Priority & Status & Overdue Indicator -->
         <RelativeLayout
@@ -59,6 +59,21 @@
                 android:textStyle="bold"
                 android:visibility="gone" />
 
+            <!-- Deadline pill (open incidents only): coloured, always with words -->
+            <TextView
+                android:id="@+id/tv_deadline_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@id/tv_priority_badge"
+                android:layout_marginStart="@dimen/spacing_s"
+                android:paddingStart="@dimen/spacing_s"
+                android:paddingTop="@dimen/spacing_xs"
+                android:paddingEnd="@dimen/spacing_s"
+                android:paddingBottom="@dimen/spacing_xs"
+                android:textSize="@dimen/text_caption"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
             <!-- Status Badge -->
             <TextView
                 android:id="@+id/tv_status_badge"
@@ -81,7 +96,7 @@
             android:id="@+id/tv_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_m"
+            android:layout_marginTop="@dimen/spacing_s"
             android:maxLines="2"
             android:ellipsize="end"
             android:text="Hỏng vòi nước bồn rửa chén"
@@ -93,7 +108,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_s"
+            android:layout_marginTop="@dimen/spacing_xs"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -120,7 +135,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_m"
+            android:layout_marginTop="@dimen/spacing_s"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -137,7 +152,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/spacing_xs"
                 android:layout_weight="1"
-                android:maxLines="2"
+                android:maxLines="1"
                 android:ellipsize="end"
                 android:text="2 giờ trước"
                 android:textColor="?attr/colorOnSurfaceVariant"

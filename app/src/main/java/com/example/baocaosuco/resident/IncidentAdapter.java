@@ -61,6 +61,7 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
     static class ViewHolder extends RecyclerView.ViewHolder {
         private final TextView tvPriorityBadge;
         private final TextView tvOverdueBadge;
+        private final TextView tvDeadlinePill;
         private final TextView tvStatusBadge;
         private final TextView tvTitle;
         private final TextView tvLocation;
@@ -71,6 +72,7 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
             super(itemView);
             tvPriorityBadge = itemView.findViewById(R.id.tv_priority_badge);
             tvOverdueBadge = itemView.findViewById(R.id.tv_overdue_badge);
+            tvDeadlinePill = itemView.findViewById(R.id.tv_deadline_pill);
             tvStatusBadge = itemView.findViewById(R.id.tv_status_badge);
             tvTitle = itemView.findViewById(R.id.tv_title);
             tvLocation = itemView.findViewById(R.id.tv_location);
@@ -89,15 +91,20 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
             tvStatusBadge.setText(IncidentUiText.status(item.getStatus()));
             IncidentUiText.applyStatusBadge(tvStatusBadge, item.getStatus());
 
-            boolean overdue = ManagerIncidentCoordinator.isOverdue(item, System.currentTimeMillis());
-            if (overdue) {
+            long now = System.currentTimeMillis();
+            boolean overdue = ManagerIncidentCoordinator.isOverdue(item, now);
+            // Open incidents show the coloured deadline pill instead of the plain "Quá hạn" badge.
+            boolean pill = DeadlineUi.shows(item);
+            if (pill) DeadlineUi.applyPill(tvDeadlinePill, item, now);
+            tvDeadlinePill.setVisibility(pill ? View.VISIBLE : View.GONE);
+            if (overdue && !pill) {
                 tvOverdueBadge.setVisibility(View.VISIBLE);
             } else {
                 tvOverdueBadge.setVisibility(View.GONE);
             }
 
-            tvTimestamp.setText(IncidentUiText.time(item.getCreatedAtMillis())
-                    + "\nHạn: " + IncidentUiText.time(item.getDueAtMillis()));
+            // The full deadline is on the detail screen; the card shows the sent time only.
+            tvTimestamp.setText(IncidentUiText.time(item.getCreatedAtMillis()));
 
             String handler = item.getAssignedTo();
             if (handler != null && !handler.trim().isEmpty()) {
@@ -107,6 +114,7 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
                 tvHandler.setVisibility(View.GONE);
             }
 
+            com.example.baocaosuco.integration.ui.UiMotion.press(itemView, false);
             itemView.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onItemClick(item);

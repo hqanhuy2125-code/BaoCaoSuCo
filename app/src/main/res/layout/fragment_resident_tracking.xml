@@ -83,6 +83,13 @@
                 android:text="@string/filter_overdue" />
         </com.google.android.material.chip.ChipGroup>
 
+        <com.example.baocaosuco.integration.ui.SkeletonView
+            android:id="@+id/tracking_skeleton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_m"
+            android:visibility="gone" />
+
         <ProgressBar
             android:id="@+id/tracking_progress"
             style="?android:attr/progressBarStyleHorizontal"
@@ -137,20 +144,11 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <FrameLayout
+            <ImageView
                 android:layout_width="96dp"
                 android:layout_height="96dp"
-                android:background="@drawable/bg_tracking_pill"
-                android:backgroundTint="@color/f7_completed_bg">
-
-                <ImageView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_check_circle"
-                    app:tint="@color/f7_completed_fg" />
-            </FrameLayout>
+                android:importantForAccessibility="no"
+                android:src="@drawable/ill_empty_tracking" />
 
             <TextView
                 android:layout_width="match_parent"

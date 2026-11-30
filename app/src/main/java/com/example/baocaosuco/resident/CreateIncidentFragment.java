@@ -51,6 +51,7 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
 
     private TextInputEditText etTitle, etLocation, etDesc;
     private RadioGroup rgPriority;
+    private View formRoot;
     private MaterialButton btnSubmit;
     private ProgressBar pbLoading;
     private MaterialCardView cvPhotoPreview;
@@ -78,12 +79,18 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_create_incident, container, false);
+        formRoot = view;
 
         etTitle = view.findViewById(R.id.et_incident_title);
         etLocation = view.findViewById(R.id.et_incident_location);
         etDesc = view.findViewById(R.id.et_incident_desc);
         rgPriority = view.findViewById(R.id.rg_priority);
         btnSubmit = view.findViewById(R.id.btn_submit_incident);
+        bindPriorityCards(view);
+        com.example.baocaosuco.integration.ui.UiMotion.press(btnSubmit, true);
+        clearErrorOnEdit(R.id.til_incident_title, etTitle);
+        clearErrorOnEdit(R.id.til_incident_location, etLocation);
+        clearErrorOnEdit(R.id.til_incident_desc, etDesc);
         pbLoading = view.findViewById(R.id.pb_submit_loading);
         cvPhotoPreview = view.findViewById(R.id.cv_photo_preview);
         ivCapturedPhoto = view.findViewById(R.id.iv_captured_photo);
@@ -235,6 +242,7 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
         try {
             input = new NewIncidentInput(title, desc, location, priority);
         } catch (IllegalArgumentException invalid) {
+            showFieldErrors(title, desc, location);
             onError(IncidentRepository.Error.VALIDATION);
             return;
         }
@@ -246,6 +254,69 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
         submission = id;
         submittedInput = input;
         coordinator.submit(input, id);
+    }
+
+    /** Name in bold and the allowed time under it; the hours come from the SLA table. */
+    private void bindPriorityCards(View view) {
+        int[][] cards = {{R.id.rb_priority_urgent, R.string.stats_priority_urgent},
+                {R.id.rb_priority_normal, R.string.stats_priority_normal},
+                {R.id.rb_priority_low, R.string.stats_priority_low}};
+        String[] codes = {"URGENT", "NORMAL", "LOW"};
+        for (int i = 0; i < cards.length; i++) {
+            android.widget.TextView card = view.findViewById(cards[i][0]);
+            String name = getString(cards[i][1]);
+            String sub = getString(R.string.form_priority_sla, com.example.baocaosuco.integration.ui.SlaHours.forPriority(codes[i]));
+            android.text.SpannableString text = new android.text.SpannableString(name + "\n" + sub);
+            text.setSpan(new android.text.style.RelativeSizeSpan(0.86f), name.length() + 1,
+                    text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            text.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.NORMAL),
+                    name.length() + 1, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            card.setText(text);
+        }
+    }
+
+    private void clearErrorOnEdit(int layoutId, TextInputEditText edit) {
+        com.google.android.material.textfield.TextInputLayout layout = requireViewOrNull(layoutId);
+        if (layout == null) return;
+        edit.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { layout.setError(null); }
+            @Override public void afterTextChanged(android.text.Editable s) { }
+        });
+    }
+
+    private com.google.android.material.textfield.TextInputLayout requireViewOrNull(int id) {
+        View root = formRoot != null ? formRoot : getView();
+        View found = root == null ? null : root.findViewById(id);
+        return found instanceof com.google.android.material.textfield.TextInputLayout
+                ? (com.google.android.material.textfield.TextInputLayout) found : null;
+    }
+
+    /**
+     * Shows the existing validation message on the field(s) the contract rejects. Each field is
+     * checked by asking {@link NewIncidentInput} itself with the other fields known to be valid,
+     * so the rules are not repeated here.
+     */
+    private void showFieldErrors(String title, String desc, String location) {
+        String message = com.example.baocaosuco.integration.ui.IncidentUiText.error(
+                IncidentRepository.Error.VALIDATION);
+        if (rejected(title, "d", "l")) setFieldError(R.id.til_incident_title, message);
+        if (rejected("t", "d", location)) setFieldError(R.id.til_incident_location, message);
+        if (rejected("t", desc, "l")) setFieldError(R.id.til_incident_desc, message);
+    }
+
+    private boolean rejected(String title, String desc, String location) {
+        try {
+            new NewIncidentInput(title, desc, location, "NORMAL");
+            return false;
+        } catch (IllegalArgumentException invalid) {
+            return true;
+        }
+    }
+
+    private void setFieldError(int layoutId, String message) {
+        com.google.android.material.textfield.TextInputLayout layout = requireViewOrNull(layoutId);
+        if (layout != null) layout.setError(message);
     }
 
     private void restoreSubmission() {

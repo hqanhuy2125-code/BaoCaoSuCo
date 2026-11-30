@@ -46,6 +46,13 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="@dimen/text_secondary" />
 
+        <com.example.baocaosuco.integration.ui.SkeletonView
+            android:id="@+id/pending_skeleton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_m"
+            android:visibility="gone" />
+
         <ProgressBar
             android:id="@+id/pending_progress"
             style="?android:attr/progressBarStyleHorizontal"
@@ -101,11 +108,10 @@
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="64dp"
-                android:layout_height="64dp"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_nav_pending"
-                app:tint="@color/f7_completed_fg" />
+                android:src="@drawable/ill_empty_pending" />
 
             <TextView
                 android:layout_width="match_parent"

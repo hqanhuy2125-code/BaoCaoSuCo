@@ -218,4 +218,12 @@
     <string name="paging_more">Tải thêm</string>
     <string name="header_title_stats">Thống kê</string>
     <string name="header_title_team">Đội xử lý</string>
+    <string name="header_title_home">Trang chủ</string>
+    <string name="form_hint_title">Ví dụ: Hỏng bóng đèn hành lang tầng 3</string>
+    <string name="form_hint_location">Ví dụ: Tòa A, tầng 3, hành lang</string>
+    <string name="form_hint_desc">Mô tả ngắn: chuyện gì xảy ra, từ khi nào</string>
+    <string name="form_photo_section">Ảnh minh họa (không bắt buộc)</string>
+    <string name="form_priority_sla">Xử lý trong %1$d giờ</string>
+    <string name="resident_confirm_hint">Sự cố đã được báo hoàn tất. Hãy kiểm tra lại rồi chọn một trong hai.</string>
+    <string name="profile_load_error">Chưa tải được thông tin tài khoản. Kiểm tra kết nối rồi thử lại.</string>
 </resources>

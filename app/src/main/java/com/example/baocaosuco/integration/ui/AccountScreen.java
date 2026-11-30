@@ -100,6 +100,7 @@ public final class AccountScreen {
             return;
         }
         activity.findViewById(R.id.acc_resident_extras).setVisibility(View.VISIBLE);
+        UiMotion.press(activity.findViewById(R.id.btn_acc_report_new), true);
         activity.findViewById(R.id.btn_acc_report_new).setOnClickListener(
                 v -> openResidentTarget(TARGET_CREATE));
         activity.findViewById(R.id.btn_acc_open_pending).setOnClickListener(
@@ -226,12 +227,15 @@ public final class AccountScreen {
                 if (user == null || now == null || !uid.equals(now.getUid())
                         || !uid.equals(user.getUid()) || expectedRole == null
                         || !expectedRole.equals(user.getRole())) return;
-                name.setText(valueOrDash(user.getDisplayName(), dash));
+                String shown = DisplayNameUi.friendly(user.getDisplayName(), user.getEmail(),
+                        activity.getString(manager ? R.string.profile_role_manager
+                                : R.string.profile_role_resident));
+                name.setText(shown);
                 currentEmail = user.getEmail() == null ? "" : user.getEmail();
                 email.setText(valueOrDash(user.getEmail(), dash));
                 role.setText(activity.getString(manager ? R.string.profile_role_manager
                         : R.string.profile_role_resident));
-                initial.setText(initialOf(user.getDisplayName(), dash));
+                initial.setText(initialOf(shown, dash));
                 if (user.getCreatedAt() != null) {
                     Date when = new Date(user.getCreatedAt().toDate().getTime());
                     Locale vi = Locale.forLanguageTag("vi-VN");

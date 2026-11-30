@@ -39,6 +39,7 @@ public final class IncidentListUi {
     private final int all;
     private List<IncidentSnapshot> rows = Collections.emptyList();
     private boolean loaded;
+    private boolean animateNext = true;
     private final boolean manager;
     private ManagerPageOrder sort = ManagerPageOrder.PRIORITY_THEN_DUE;
     private View sortButton;
@@ -82,6 +83,7 @@ public final class IncidentListUi {
         filters.setSelectionRequired(true);
         filters.check(all);
         filters.setOnCheckedStateChangeListener((group, ids) -> {
+            UiMotion.haptic(group);
             render();
             if (onFilterChanged != null) onFilterChanged.accept(group.getCheckedChipId());
         });
@@ -166,6 +168,7 @@ public final class IncidentListUi {
         loading.setVisibility(active ? View.VISIBLE : View.GONE);
         if (active) {
             loaded = false;
+            animateNext = true;
             error.setVisibility(View.GONE);
             empty.setVisibility(View.GONE);
             list.setVisibility(View.GONE);
@@ -208,8 +211,11 @@ public final class IncidentListUi {
     public void showPage(List<IncidentSnapshot> result, boolean hasMore, boolean loadingMore) {
         busy(false);
         showRows(result);
-        // Nothing yet but still loading: show neither a list nor the "no incidents" state.
-        if (result.isEmpty() && loadingMore) empty.setVisibility(View.GONE);
+        // Nothing yet but still loading: show the skeleton, not a list or the "no incidents" state.
+        if (result.isEmpty() && loadingMore) {
+            empty.setVisibility(View.GONE);
+            loading.setVisibility(View.VISIBLE);
+        }
         if (manager) {
             // Only a name + held-count summary is kept, for the Phân công suggestions.
             com.google.firebase.auth.FirebaseUser user =
@@ -283,6 +289,13 @@ public final class IncidentListUi {
             if (description.contains(query) && matches(row, filter, now)) matching.add(row);
         }
         if (manager) sort.sort(matching);
+        if (animateNext && !matching.isEmpty() && UiMotion.enabled(list.getContext())) {
+            // The cards come in one after another, once per load; never when animations are off.
+            list.setLayoutAnimation(android.view.animation.AnimationUtils.loadLayoutAnimation(
+                    list.getContext(), R.anim.ui_list_layout));
+            list.scheduleLayoutAnimation();
+        }
+        if (!matching.isEmpty()) animateNext = false;
         adapter.setItems(matching);
         if (!manager) bindEmptyText(!rows.isEmpty() && matching.isEmpty());
         empty.setVisibility(matching.isEmpty() ? View.VISIBLE : View.GONE);

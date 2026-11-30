@@ -45,6 +45,9 @@ public class ResidentDetailActivity extends AppCompatActivity implements Residen
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (com.example.baocaosuco.integration.ui.UiMotion.enabled(this)) {
+            overridePendingTransition(R.anim.ui_slide_up_in, R.anim.ui_hold);
+        }
         setContentView(R.layout.activity_resident_detail);
 
         IncidentUiText.applyInsets(this, findViewById(R.id.main));
@@ -137,12 +140,22 @@ public class ResidentDetailActivity extends AppCompatActivity implements Residen
         IncidentUiText.applyPriorityBadge(tvDetailPriority, incident.getPriority());
         tvDetailDesc.setText(incident.getDescription());
         tvDetailCreatedAt.setText("Thời gian gửi: " + IncidentUiText.time(incident.getCreatedAtMillis()));
-        boolean overdue = com.example.baocaosuco.manager.ManagerIncidentCoordinator.isOverdue(
-                incident, System.currentTimeMillis());
+        long now = System.currentTimeMillis();
+        boolean overdue = com.example.baocaosuco.manager.ManagerIncidentCoordinator.isOverdue(incident, now);
+        boolean openIncident = DeadlineUi.shows(incident);
+        tvDetailStatus.setTextSize(15);
+        android.view.View progress = findViewById(R.id.layout_detail_progress);
+        progress.setVisibility(openIncident ? View.VISIBLE : View.GONE);
+        if (openIncident) {
+            DeadlineUi.applyPill(findViewById(R.id.tv_detail_deadline_pill), incident, now);
+            android.widget.LinearLayout steps = findViewById(R.id.layout_detail_steps);
+            steps.removeAllViews();
+            steps.addView(DeadlineUi.stepTracker(this, TrackedIncidents.stepOf(incident.getStatus())));
+        }
         tvDetailHandler.setText("Người xử lý: "
                 + (incident.getAssignedTo() == null ? "Chưa phân công" : incident.getAssignedTo())
                 + "\nHạn xử lý: " + IncidentUiText.time(incident.getDueAtMillis())
-                + (overdue ? "\nĐã quá hạn xử lý" : ""));
+                + (overdue && !openIncident ? "\nĐã quá hạn xử lý" : ""));
         timeline.setAdapter(new TimelineAdapter(history));
         cardResidentConfirm.setVisibility(incident.getStatus() == IncidentStatus.COMPLETED
                 ? View.VISIBLE : View.GONE);

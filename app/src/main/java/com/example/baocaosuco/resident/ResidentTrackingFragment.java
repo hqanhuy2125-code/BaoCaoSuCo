@@ -35,6 +35,7 @@ public class ResidentTrackingFragment extends Fragment {
     private IncidentListUi.PageLoader pages;
     private IncidentAdapter adapter;
     private View progress;
+    private View skeleton;
     private TextView status;
     private TextView state;
     private View retry;
@@ -51,6 +52,7 @@ public class ResidentTrackingFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_resident_tracking, container, false);
         progress = view.findViewById(R.id.tracking_progress);
+        skeleton = view.findViewById(R.id.tracking_skeleton);
         status = view.findViewById(R.id.tv_tracking_status);
         state = view.findViewById(R.id.tv_tracking_state);
         retry = view.findViewById(R.id.btn_tracking_retry);
@@ -123,7 +125,8 @@ public class ResidentTrackingFragment extends Fragment {
         summary.setVisibility(View.GONE);
         chips.setVisibility(View.GONE);
         empty.setVisibility(View.GONE);
-        progress.setVisibility(View.VISIBLE);
+        progress.setVisibility(View.GONE);
+        skeleton.setVisibility(View.VISIBLE);
         state.setVisibility(View.GONE);
         retry.setVisibility(View.GONE);
         more.setVisibility(View.GONE);
@@ -132,6 +135,7 @@ public class ResidentTrackingFragment extends Fragment {
 
     private void showPage(List<IncidentSnapshot> rows, boolean hasMore, boolean loading) {
         if (rows.isEmpty() && loading) { showLoadingOnly(); return; }
+        skeleton.setVisibility(View.GONE);
         state.setVisibility(View.GONE);
         retry.setVisibility(View.GONE);
         progress.setVisibility(loading ? View.VISIBLE : View.GONE);
@@ -142,6 +146,7 @@ public class ResidentTrackingFragment extends Fragment {
     }
 
     private void showError(List<IncidentSnapshot> rows, IncidentRepository.Error error) {
+        skeleton.setVisibility(View.GONE);
         progress.setVisibility(View.GONE);
         more.setVisibility(View.GONE);
         retry.setVisibility(View.VISIBLE);
@@ -221,6 +226,8 @@ public class ResidentTrackingFragment extends Fragment {
                 card.setCardElevation(0f);
                 card.setCardBackgroundColor(android.graphics.Color.TRANSPARENT);
             }
+            View cardPill = holder.itemView.findViewById(R.id.tv_deadline_pill);
+            if (cardPill != null) cardPill.setVisibility(View.GONE);
             View overdueBadge = holder.itemView.findViewById(R.id.tv_overdue_badge);
             if (overdueBadge != null) overdueBadge.setVisibility(View.GONE);
             ViewGroup.LayoutParams own = holder.itemView.getLayoutParams();
@@ -260,92 +267,11 @@ public class ResidentTrackingFragment extends Fragment {
         return view;
     }
 
-    /** Coloured pill; the words carry the meaning, the colour only helps. */
     private TextView pill(IncidentSnapshot incident, long now) {
-        TrackedIncidents.Urgency urgency = TrackedIncidents.urgencyOf(incident.getDueAtMillis(), now);
-        int fg;
-        int bg;
-        switch (urgency) {
-            case OVERDUE: fg = R.color.f7_warning; bg = R.color.f7_new_bg; break;
-            case SOON: fg = R.color.f7_progress_fg; bg = R.color.f7_progress_bg; break;
-            default: fg = R.color.f7_completed_fg; bg = R.color.f7_completed_bg; break;
-        }
-        TextView pill = new TextView(requireContext());
-        pill.setText(countdownText(incident, now));
-        pill.setTextSize(13);
-        pill.setTypeface(pill.getTypeface(), android.graphics.Typeface.BOLD);
-        pill.setTextColor(ContextCompat.getColor(requireContext(), fg));
-        pill.setBackgroundResource(R.drawable.bg_tracking_pill);
-        pill.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                ContextCompat.getColor(requireContext(), bg)));
-        pill.setPadding(dp(12), dp(6), dp(12), dp(6));
-        return pill;
+        return DeadlineUi.newPill(requireContext(), incident, now);
     }
 
-    /** Five dots joined by lines; done steps filled, the current one bigger and bold. */
     private View stepTracker(int step) {
-        int[] labels = {R.string.tracking_step_new, R.string.tracking_step_assigned,
-                R.string.tracking_step_progress, R.string.tracking_step_done,
-                R.string.tracking_step_closed};
-        int on = ContextCompat.getColor(requireContext(), R.color.pink_primary);
-        int off = ContextCompat.getColor(requireContext(), R.color.f7_outline);
-        LinearLayout tracker = new LinearLayout(requireContext());
-        tracker.setOrientation(LinearLayout.HORIZONTAL);
-        tracker.setPadding(0, dp(4), 0, 0);
-        tracker.setContentDescription(getString(R.string.tracking_step_description, step,
-                TrackedIncidents.STEPS));
-        for (int i = 0; i < TrackedIncidents.STEPS; i++) {
-            boolean reached = i < step;
-            boolean current = i == step - 1;
-            LinearLayout column = new LinearLayout(requireContext());
-            column.setOrientation(LinearLayout.VERTICAL);
-            column.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-            column.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-
-            LinearLayout line = new LinearLayout(requireContext());
-            line.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            View left = new View(requireContext());
-            left.setBackgroundColor(i == 0 ? android.graphics.Color.TRANSPARENT
-                    : (reached ? on : off));
-            line.addView(left, new LinearLayout.LayoutParams(0, dp(2), 1f));
-            View dot = new View(requireContext());
-            dot.setBackgroundResource(R.drawable.bg_tracking_dot);
-            dot.setBackgroundTintList(android.content.res.ColorStateList.valueOf(reached ? on : off));
-            int size = dp(current ? 18 : 12);
-            line.addView(dot, new LinearLayout.LayoutParams(size, size));
-            View right = new View(requireContext());
-            right.setBackgroundColor(i == TrackedIncidents.STEPS - 1
-                    ? android.graphics.Color.TRANSPARENT : (i + 1 < step ? on : off));
-            line.addView(right, new LinearLayout.LayoutParams(0, dp(2), 1f));
-            column.addView(line, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(18)));
-
-            TextView label = new TextView(requireContext());
-            label.setText(labels[i]);
-            label.setTextSize(10.5f);
-            label.setGravity(android.view.Gravity.CENTER);
-            label.setMaxLines(2);
-            label.setPadding(dp(3), 0, dp(3), 0);
-            label.setTextColor(current ? on : onSurfaceVariant());
-            if (current) label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
-            column.addView(label, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            tracker.addView(column, new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        }
-        return tracker;
-    }
-
-    private String countdownText(IncidentSnapshot incident, long now) {
-        long due = incident.getDueAtMillis();
-        int amount = TrackedIncidents.amountOf(due, now);
-        switch (TrackedIncidents.kindOf(due, now)) {
-            case LEFT_UNDER_HOUR: return getString(R.string.tracking_left_under_hour);
-            case LEFT_HOURS: return getString(R.string.tracking_left_hours, amount);
-            case LEFT_DAYS: return getString(R.string.tracking_left_days, amount);
-            case OVERDUE_JUST: return getString(R.string.tracking_overdue_just);
-            case OVERDUE_HOURS: return getString(R.string.tracking_overdue_hours, amount);
-            default: return getString(R.string.tracking_overdue_days, amount);
-        }
+        return DeadlineUi.stepTracker(requireContext(), step);
     }
 }

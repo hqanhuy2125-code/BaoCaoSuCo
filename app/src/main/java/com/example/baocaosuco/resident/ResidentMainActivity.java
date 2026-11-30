@@ -115,34 +115,8 @@ public class ResidentMainActivity extends AppCompatActivity {
         String initialName = getIntent().getStringExtra("displayName");
         setGreetingText(initialName);
 
-        AuthRepositories.get(this).getCurrentUser(new AuthRepository.Callback<User>() {
-            @Override
-            public void onSuccess(User user) {
-                if (isFinishing() || isDestroyed()) return;
-                if (user == null || !User.ROLE_RESIDENT.equals(user.getRole())) {
-                    redirectToMain();
-                    return;
-                }
-                residentVerified = true;
-                Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
-                if (content instanceof CreateIncidentFragment) {
-                    ((CreateIncidentFragment) content).refreshPhotoAccess();
-                }
-                if (user.getDisplayName() != null && !user.getDisplayName().trim().isEmpty()) {
-                    setGreetingText(user.getDisplayName());
-                    tvName.setText(user.getDisplayName());
-                }
-                if (user.getEmail() != null) {
-                    tvEmail.setText(user.getEmail());
-                }
-            }
-
-            @Override
-            public void onError(String message) {
-                if (isFinishing() || isDestroyed()) return;
-                redirectToMain();
-            }
-        });
+        findViewById(R.id.btn_profile_retry).setOnClickListener(v -> loadProfile());
+        loadProfile();
 
         ImageButton btnLogout = findViewById(R.id.logout_button);
         if (btnLogout != null) {
@@ -162,6 +136,7 @@ public class ResidentMainActivity extends AppCompatActivity {
             navHome.setOnClickListener(v -> switchToHome());
         }
         navCreate.setOnClickListener(v -> switchToCreateIncident());
+        com.example.baocaosuco.integration.ui.UiMotion.press(navCreate, true);
         findViewById(R.id.nav_item_pending).setOnClickListener(v -> showPending());
         findViewById(R.id.nav_item_tracking).setOnClickListener(v -> showTracking());
         badgePages = new com.example.baocaosuco.integration.ui.IncidentListUi.PageLoader(
@@ -353,7 +328,7 @@ public class ResidentMainActivity extends AppCompatActivity {
         findViewById(R.id.dot_nav_projects).setVisibility(form ? View.VISIBLE : View.GONE);
         findViewById(R.id.dot_nav_pending).setVisibility(pending ? View.VISIBLE : View.GONE);
         findViewById(R.id.btn_header_back).setVisibility(home ? View.GONE : View.VISIBLE);
-        ((TextView) findViewById(R.id.title_text)).setText(home ? R.string.resident_title
+        ((TextView) findViewById(R.id.title_text)).setText(home ? R.string.header_title_home
                 : form ? R.string.header_title_form : pending ? R.string.header_title_pending
                 : R.string.header_title_tracking);
     }
@@ -372,9 +347,57 @@ public class ResidentMainActivity extends AppCompatActivity {
     }
 
     private void loadFragment(Fragment fragment) {
-        getSupportFragmentManager().beginTransaction()
-                .replace(R.id.fragment_container, fragment)
-                .commit();
+        androidx.fragment.app.FragmentTransaction transaction =
+                getSupportFragmentManager().beginTransaction();
+        if (com.example.baocaosuco.integration.ui.UiMotion.enabled(this)) {
+            transaction.setCustomAnimations(R.anim.ui_fade_in, R.anim.ui_fade_out);
+        }
+        transaction.replace(R.id.fragment_container, fragment).commit();
+    }
+
+    private void loadProfile() {
+        findViewById(R.id.panel_profile_error).setVisibility(View.GONE);
+        AuthRepositories.get(this).getCurrentUser(new AuthRepository.Callback<User>() {
+            @Override
+            public void onSuccess(User user) {
+                if (isFinishing() || isDestroyed()) return;
+                if (com.example.baocaosuco.integration.ui.ProfileGate.afterRead(user != null,
+                        user == null ? null : user.getRole(), User.ROLE_RESIDENT)
+                        != com.example.baocaosuco.integration.ui.ProfileGate.Outcome.OK) {
+                    redirectToMain();
+                    return;
+                }
+                residentVerified = true;
+                Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+                if (content instanceof CreateIncidentFragment) {
+                    ((CreateIncidentFragment) content).refreshPhotoAccess();
+                }
+                {
+                    String shown = com.example.baocaosuco.integration.ui.DisplayNameUi.friendly(
+                            user.getDisplayName(), user.getEmail(), getString(R.string.profile_role_resident));
+                    setGreetingText(shown);
+                    tvName.setText(shown);
+                }
+                if (user.getEmail() != null) {
+                    tvEmail.setText(user.getEmail());
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
+                // A failed read (network, timeout) keeps the user here with a retry; the
+                // wrong-role and missing-profile cases above still go back as before.
+                if (com.example.baocaosuco.integration.ui.ProfileGate.afterError()
+                        == com.example.baocaosuco.integration.ui.ProfileGate.Outcome.RETRY) {
+                    showProfileError();
+                }
+            }
+        });
+    }
+
+    private void showProfileError() {
+        findViewById(R.id.panel_profile_error).setVisibility(View.VISIBLE);
     }
 
     private void redirectToMain() {

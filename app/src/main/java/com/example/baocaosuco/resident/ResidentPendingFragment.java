@@ -33,6 +33,7 @@ public class ResidentPendingFragment extends Fragment {
     private IncidentListUi.PageLoader pages;
     private IncidentAdapter adapter;
     private View progress;
+    private View skeleton;
     private TextView status;
     private TextView state;
     private View retry;
@@ -45,6 +46,7 @@ public class ResidentPendingFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_resident_pending, container, false);
         progress = view.findViewById(R.id.pending_progress);
+        skeleton = view.findViewById(R.id.pending_skeleton);
         status = view.findViewById(R.id.tv_pending_status);
         state = view.findViewById(R.id.tv_pending_state);
         retry = view.findViewById(R.id.btn_pending_retry);
@@ -106,7 +108,8 @@ public class ResidentPendingFragment extends Fragment {
     private void showLoadingOnly() {
         list.removeAllViews();
         empty.setVisibility(View.GONE);
-        progress.setVisibility(View.VISIBLE);
+        progress.setVisibility(View.GONE);
+        skeleton.setVisibility(View.VISIBLE);
         state.setVisibility(View.GONE);
         retry.setVisibility(View.GONE);
         more.setVisibility(View.GONE);
@@ -120,6 +123,7 @@ public class ResidentPendingFragment extends Fragment {
 
     private void showPage(List<IncidentSnapshot> rows, boolean hasMore, boolean loading) {
         if (rows.isEmpty() && loading) { showLoadingOnly(); return; }
+        skeleton.setVisibility(View.GONE);
         state.setVisibility(View.GONE);
         retry.setVisibility(View.GONE);
         progress.setVisibility(loading ? View.VISIBLE : View.GONE);
@@ -130,6 +134,7 @@ public class ResidentPendingFragment extends Fragment {
     }
 
     private void showError(List<IncidentSnapshot> rows, IncidentRepository.Error error) {
+        skeleton.setVisibility(View.GONE);
         progress.setVisibility(View.GONE);
         more.setVisibility(View.GONE);
         retry.setVisibility(View.VISIBLE);

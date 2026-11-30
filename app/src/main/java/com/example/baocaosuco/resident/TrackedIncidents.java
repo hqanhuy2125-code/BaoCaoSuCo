@@ -25,6 +25,11 @@ public final class TrackedIncidents {
 
     private TrackedIncidents() { }
 
+    /** Mới, Đã phân công or Đang xử lý. */
+    public static boolean isTracked(IncidentStatus status) {
+        return tracked(status);
+    }
+
     private static boolean tracked(IncidentStatus status) {
         return status == IncidentStatus.NEW || status == IncidentStatus.ASSIGNED
                 || status == IncidentStatus.IN_PROGRESS;

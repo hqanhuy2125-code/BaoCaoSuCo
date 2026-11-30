@@ -86,8 +86,11 @@ public class B07LiveUiTest {
         await(() -> activity.findViewById(R.id.et_search) != null, "Resident home");
         main(() -> ((EditText) activity.findViewById(R.id.et_search)).setText("F7 no match QA"));
         await(() -> activity.findViewById(R.id.layout_empty).isShown(), "Resident empty");
-        focusForScreenshot(R.id.btn_empty_create);
-        if (args.after) checkWholeLabel(R.id.btn_empty_create);
+        // A search with no match is a filtered empty state: the title says so and the
+        // "create" button is hidden (it only shows when nothing was reported at all).
+        focusForScreenshot(R.id.tv_empty_title);
+        main(() -> assertEquals(View.GONE, activity.findViewById(R.id.btn_empty_create).getVisibility()));
+        if (args.after) checkWholeLabel(R.id.tv_empty_title);
         screenshot(args.prefix + "-05-resident-empty");
         openResident("B07 QA e6172611");
         awaitStatus(R.id.tv_detail_status,"Đã đóng");
