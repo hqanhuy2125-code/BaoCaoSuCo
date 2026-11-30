@@ -23,10 +23,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/team_title"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="@dimen/text_screen_title"
-                android:textStyle="bold" />
+                android:text="@string/team_name_note"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="@dimen/text_secondary" />
 
             <ImageButton
                 android:id="@+id/btn_team_refresh"
@@ -37,13 +36,6 @@
                 android:src="@drawable/ic_refresh"
                 app:tint="?attr/colorOnSurface" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/team_name_note"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="@dimen/text_secondary" />
 
         <TextView
             android:id="@+id/tv_team_status"

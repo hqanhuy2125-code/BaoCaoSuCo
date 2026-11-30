@@ -334,6 +334,7 @@
                 android:id="@+id/acc_workflow_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_m"
                 android:orientation="vertical" />
 
             <TextView
@@ -504,13 +505,6 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="@dimen/text_secondary" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_2xs"
-                android:text="@string/account_about_project"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="@dimen/text_secondary" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

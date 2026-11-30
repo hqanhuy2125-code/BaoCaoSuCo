@@ -30,6 +30,7 @@ public class ManagerMainActivity extends AppCompatActivity {
     private static final int TAB_STATS = 1;
     private static final int TAB_TEAM = 2;
     private int selectedTab = TAB_LIST;
+    private androidx.activity.OnBackPressedCallback tabBack;
     private int pendingFilterChip;
 
     @Override
@@ -42,8 +43,8 @@ public class ManagerMainActivity extends AppCompatActivity {
                 || getResources().getConfiguration().fontScale >= 1.3f) {
             View avatar = findViewById(R.id.iv_header_avatar);
             ((View) avatar.getParent()).setVisibility(View.GONE);
-            // The welcome line already identifies the dashboard on compact screens.
-            findViewById(R.id.title_text).setVisibility(View.GONE);
+            // The title names the screen; the welcome line is dropped on compact screens.
+            findViewById(R.id.welcome_text).setVisibility(View.GONE);
             View header = findViewById(R.id.container_merged_header);
             int vertical = Math.round(12 * getResources().getDisplayMetrics().density);
             header.setPaddingRelative(header.getPaddingStart(), vertical, header.getPaddingEnd(), vertical);
@@ -89,7 +90,18 @@ public class ManagerMainActivity extends AppCompatActivity {
 
         ImageButton btnLogout = findViewById(R.id.logout_button);
         if (btnLogout != null) {
-            btnLogout.setOnClickListener(v -> logout());
+            btnLogout.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.profile_logout)
+                    .setMessage(R.string.account_logout_confirm)
+                    .setNegativeButton(R.string.account_cancel, null)
+                    .setPositiveButton(R.string.profile_logout, (d, w) -> logout())
+                    .show());
+        findViewById(R.id.btn_header_back).setOnClickListener(
+                v -> getOnBackPressedDispatcher().onBackPressed());
+        tabBack = new androidx.activity.OnBackPressedCallback(false) {
+            @Override public void handleOnBackPressed() { switchToHome(); }
+        };
+        getOnBackPressedDispatcher().addCallback(this, tabBack);
         }
 
         View navHome = findViewById(R.id.nav_item_home);
@@ -165,6 +177,10 @@ public class ManagerMainActivity extends AppCompatActivity {
 
     private void styleTabs(int tab) {
         selectedTab = tab;
+        if (tabBack != null) tabBack.setEnabled(tab != TAB_LIST);
+        findViewById(R.id.btn_header_back).setVisibility(tab == TAB_LIST ? View.GONE : View.VISIBLE);
+        ((TextView) findViewById(R.id.title_text)).setText(tab == TAB_STATS ? R.string.header_title_stats
+                : tab == TAB_TEAM ? R.string.header_title_team : R.string.manager_title);
         styleNavigationItem(R.id.nav_item_home, R.id.iv_nav_home, R.id.tv_nav_home, R.id.dot_nav_home, tab == TAB_LIST);
         styleNavigationItem(R.id.nav_item_stats, R.id.iv_nav_stats, R.id.tv_nav_stats, R.id.dot_nav_stats, tab == TAB_STATS);
         styleNavigationItem(R.id.nav_item_team, R.id.iv_nav_team, R.id.tv_nav_team, R.id.dot_nav_team, tab == TAB_TEAM);

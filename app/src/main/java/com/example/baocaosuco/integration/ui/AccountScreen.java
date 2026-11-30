@@ -94,7 +94,11 @@ public final class AccountScreen {
     // ---- resident only: shortcuts and frequently asked questions ----
 
     private void bindResidentExtras() {
-        if (manager) return;
+        styleLogout();
+        if (manager) {
+            arrangeBody(true);
+            return;
+        }
         activity.findViewById(R.id.acc_resident_extras).setVisibility(View.VISIBLE);
         activity.findViewById(R.id.btn_acc_report_new).setOnClickListener(
                 v -> openResidentTarget(TARGET_CREATE));
@@ -102,18 +106,8 @@ public final class AccountScreen {
                 v -> openResidentTarget(TARGET_PENDING));
         activity.findViewById(R.id.row_acc_tracking).setOnClickListener(
                 v -> openResidentTarget(TARGET_TRACKING));
-        View copyRow = activity.findViewById(R.id.row_acc_copy_email);
-        copyRow.setVisibility(View.VISIBLE);
-        copyRow.setOnClickListener(v -> copyEmail());
         ((TextView) activity.findViewById(R.id.tv_acc_app_title)).setText(R.string.account_section_settings);
-        styleResidentLogout();
-        arrangeResidentBody();
-        int stroke = androidx.core.content.ContextCompat.getColor(activity, R.color.f7_card_stroke);
-        for (int id : new int[]{R.id.card_acc_overview, R.id.card_acc_rows, R.id.card_acc_appearance,
-                R.id.card_acc_about, R.id.card_acc_workflow, R.id.card_acc_faq}) {
-            ((com.google.android.material.card.MaterialCardView) activity.findViewById(id))
-                    .setStrokeColor(stroke);
-        }
+        arrangeBody(false);
 
         LayoutInflater inflater = LayoutInflater.from(activity);
         LinearLayout faq = activity.findViewById(R.id.acc_faq_container);
@@ -126,7 +120,30 @@ public final class AccountScreen {
     }
 
     /** Resident order: overview, report button + shortcuts, settings, about, sign-out, process, FAQ. */
-    private void arrangeResidentBody() {
+    private void arrangeBody(boolean forManager) {
+        int stroke = androidx.core.content.ContextCompat.getColor(activity, R.color.f7_card_stroke);
+        for (int id : new int[]{R.id.card_acc_overview, R.id.card_acc_rows, R.id.card_acc_appearance,
+                R.id.card_acc_about, R.id.card_acc_workflow, R.id.card_acc_faq}) {
+            ((com.google.android.material.card.MaterialCardView) activity.findViewById(id))
+                    .setStrokeColor(stroke);
+        }
+        if (forManager) {
+            // Manager: overview, settings, about, sign-out, workflow (no resident-only blocks).
+            View overviewCard = activity.findViewById(R.id.card_acc_overview);
+            if (!(overviewCard.getParent() instanceof android.view.ViewGroup)) return;
+            android.view.ViewGroup root = (android.view.ViewGroup) overviewCard.getParent();
+            View[] order = {overviewCard, activity.findViewById(R.id.card_acc_appearance),
+                    activity.findViewById(R.id.card_acc_about), activity.findViewById(R.id.btn_acc_logout),
+                    activity.findViewById(R.id.card_acc_workflow)};
+            for (View view : order) root.removeView(view);
+            for (View view : order) root.addView(view);
+            android.view.ViewGroup.LayoutParams p = order[3].getLayoutParams();
+            if (p instanceof android.view.ViewGroup.MarginLayoutParams) {
+                ((android.view.ViewGroup.MarginLayoutParams) p).bottomMargin =
+                        Math.round(16 * activity.getResources().getDisplayMetrics().density);
+            }
+            return;
+        }
         View overview = activity.findViewById(R.id.card_acc_overview);
         if (!(overview.getParent() instanceof android.view.ViewGroup)) return;
         android.view.ViewGroup root = (android.view.ViewGroup) overview.getParent();
@@ -146,7 +163,7 @@ public final class AccountScreen {
     }
 
     /** Outlined red sign-out button; the words and the dialog are unchanged. */
-    private void styleResidentLogout() {
+    private void styleLogout() {
         com.google.android.material.button.MaterialButton logout =
                 activity.findViewById(R.id.btn_acc_logout);
         int red = androidx.core.content.ContextCompat.getColor(activity, R.color.f7_warning);

@@ -35,6 +35,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_m"
                     android:text="@string/create_incident_sub"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="13sp" />

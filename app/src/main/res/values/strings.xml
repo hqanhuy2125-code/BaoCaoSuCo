@@ -216,4 +216,6 @@
     <string name="header_back">Quay lại</string>
     <string name="paging_stop">Dừng tải</string>
     <string name="paging_more">Tải thêm</string>
+    <string name="header_title_stats">Thống kê</string>
+    <string name="header_title_team">Đội xử lý</string>
 </resources>
