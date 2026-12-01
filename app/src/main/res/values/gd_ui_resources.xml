@@ -66,7 +66,7 @@
     <string name="nav_incidents">Sự cố</string>
     <string name="nav_overdue">Quá Hạn</string>
     <string name="nav_profile">Tài khoản</string>
-    <string name="nav_profile_tab">Cá nhân</string>
+    <string name="nav_profile_tab">Tài khoản</string>
     <string name="nav_saved">Đã lưu</string>
     <string name="priority_label">Mức độ ưu tiên / Khẩn cấp:</string>
     <string name="priority_low">Thấp (Có thể xử lý sau)</string>

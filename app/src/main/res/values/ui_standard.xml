@@ -55,4 +55,16 @@
         <item name="android:minHeight">48dp</item>
         <item name="android:textStyle">bold</item>
     </style>
+
+    <!-- Text field: 3dp outline (brand when focused), 16dp radius. -->
+    <style name="Widget.App.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/f7_input_stroke</item>
+        <item name="boxStrokeWidth">@dimen/d_border_bold</item>
+        <item name="boxStrokeWidthFocused">@dimen/d_border_bold</item>
+        <item name="boxCornerRadiusTopStart">@dimen/d_radius_md</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/d_radius_md</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/d_radius_md</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/d_radius_md</item>
+        <item name="boxBackgroundColor">@color/d_surface</item>
+    </style>
 </resources>

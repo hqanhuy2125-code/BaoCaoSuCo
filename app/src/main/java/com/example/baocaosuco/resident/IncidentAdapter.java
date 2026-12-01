@@ -69,6 +69,7 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
         private final TextView tvHandler;
         private final android.widget.ImageView ivStatusIcon;
         private final android.widget.Button btnAction;
+        private final android.widget.LinearLayout progressBox;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -82,6 +83,7 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
             tvHandler = itemView.findViewById(R.id.tv_handler);
             ivStatusIcon = itemView.findViewById(R.id.iv_status_icon);
             btnAction = itemView.findViewById(R.id.btn_incident_action);
+            progressBox = itemView.findViewById(R.id.layout_card_progress);
         }
 
         public void bind(IncidentSnapshot item, boolean isManager, OnItemClickListener listener) {
@@ -122,7 +124,7 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
                 tvHandler.setVisibility(View.GONE);
             }
 
-            if (isManager) bindManagerExtras(item, overdue || pill && TrackedIncidents.urgencyOf(
+            bindExtras(item, isManager, overdue || pill && TrackedIncidents.urgencyOf(
                     item.getDueAtMillis(), now) == TrackedIncidents.Urgency.OVERDUE, listener);
 
             com.example.baocaosuco.integration.ui.UiMotion.press(itemView, false);
@@ -133,8 +135,8 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
             });
         }
 
-        /** Manager card: status icon, and an action button that opens the same detail screen. */
-        private void bindManagerExtras(IncidentSnapshot item, boolean late, OnItemClickListener listener) {
+        /** Status icon; the manager card also gets an action button, the resident card the 4-step progress. */
+        private void bindExtras(IncidentSnapshot item, boolean manager, boolean late, OnItemClickListener listener) {
             com.example.baocaosuco.logic.IncidentStatus status = item.getStatus();
             com.example.baocaosuco.integration.ui.DTag.Tone tone;
             int icon;
@@ -159,8 +161,14 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
                 tone = com.example.baocaosuco.integration.ui.DTag.Tone.DANGER; icon = R.drawable.ic_urgent;
             }
             com.example.baocaosuco.integration.ui.DTag.circle(ivStatusIcon, icon, tone);
-            btnAction.setText(label);
-            btnAction.setOnClickListener(v -> { if (listener != null) listener.onItemClick(item); });
+            if (btnAction != null) {
+                btnAction.setText(label);
+                btnAction.setOnClickListener(v -> { if (listener != null) listener.onItemClick(item); });
+            }
+            if (progressBox != null) {
+                progressBox.removeAllViews();
+                progressBox.addView(DeadlineUi.progressSteps(progressBox.getContext(), status));
+            }
         }
     }
 }

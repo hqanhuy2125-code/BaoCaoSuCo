@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hướng D card: d_surface fill, bold outline, hard shadow offset by @dimen/d_shadow_card. The shadow sits in the
+     view's right/bottom edge, so a view using this background needs end/bottom padding of at least that. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item>
+        <layer-list>
+            <item
+                android:start="@dimen/d_shadow_card"
+                android:top="@dimen/d_shadow_card">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/d_shadow" />
+                    <corners android:radius="@dimen/d_radius_md" />
+                </shape>
+            </item>
+            <item
+                android:bottom="@dimen/d_shadow_card"
+                android:end="@dimen/d_shadow_card">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/d_surface_2" />
+                    <stroke
+                        android:width="@dimen/d_border_bold"
+                        android:color="@color/d_outline" />
+                    <corners android:radius="@dimen/d_radius_md" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item
+        android:id="@android:id/mask"
+        android:bottom="@dimen/d_shadow_card"
+        android:end="@dimen/d_shadow_card">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF000000" />
+            <corners android:radius="@dimen/d_radius_md" />
+        </shape>
+    </item>
+</ripple>

@@ -314,19 +314,19 @@ public class ResidentMainActivity extends AppCompatActivity {
         findViewById(R.id.nav_item_projects).setSelected(form);
         findViewById(R.id.nav_item_pending).setSelected(pending);
         findViewById(R.id.nav_item_tracking).setSelected(tracking);
-        int trackingColor = ContextCompat.getColor(this, tracking ? R.color.f7_nav_active : R.color.f7_nav);
+        int trackingColor = ContextCompat.getColor(this, tracking ? R.color.d_brand_ink : R.color.d_ink);
         ((ImageView) findViewById(R.id.iv_nav_tracking)).setColorFilter(trackingColor);
         ((TextView) findViewById(R.id.tv_nav_tracking)).setTextColor(trackingColor);
-        findViewById(R.id.dot_nav_tracking).setVisibility(tracking ? View.VISIBLE : View.GONE);
-        int homeColor = ContextCompat.getColor(this, home ? R.color.f7_nav_active : R.color.f7_nav);
+        findViewById(R.id.dot_nav_tracking).setVisibility(View.GONE);
+        int homeColor = ContextCompat.getColor(this, home ? R.color.d_brand_ink : R.color.d_ink);
         ((ImageView) findViewById(R.id.iv_nav_home)).setColorFilter(homeColor);
         ((TextView) findViewById(R.id.tv_nav_home)).setTextColor(homeColor);
-        int pendingColor = ContextCompat.getColor(this, pending ? R.color.f7_nav_active : R.color.f7_nav);
+        int pendingColor = ContextCompat.getColor(this, pending ? R.color.d_brand_ink : R.color.d_ink);
         ((ImageView) findViewById(R.id.iv_nav_pending)).setColorFilter(pendingColor);
         ((TextView) findViewById(R.id.tv_nav_pending)).setTextColor(pendingColor);
-        findViewById(R.id.dot_nav_home).setVisibility(home ? View.VISIBLE : View.GONE);
-        findViewById(R.id.dot_nav_projects).setVisibility(form ? View.VISIBLE : View.GONE);
-        findViewById(R.id.dot_nav_pending).setVisibility(pending ? View.VISIBLE : View.GONE);
+        findViewById(R.id.dot_nav_home).setVisibility(View.GONE);
+        findViewById(R.id.dot_nav_projects).setVisibility(View.GONE);
+        findViewById(R.id.dot_nav_pending).setVisibility(View.GONE);
         findViewById(R.id.btn_header_back).setVisibility(home ? View.GONE : View.VISIBLE);
         ((TextView) findViewById(R.id.title_text)).setText(home ? R.string.header_title_home
                 : form ? R.string.header_title_form : pending ? R.string.header_title_pending

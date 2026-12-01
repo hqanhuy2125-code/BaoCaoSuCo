@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Priority choice (Hướng D): -soft fill; the chosen one gets the bold black outline. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true">
         <shape android:shape="rectangle">
-            <solid android:color="@color/f7_assigned_bg" />
-            <corners android:radius="14dp" />
-            <stroke android:width="2dp" android:color="@color/f7_assigned_fg" />
+            <solid android:color="@color/d_info_soft" />
+            <corners android:radius="@dimen/d_radius_md" />
+            <stroke android:width="@dimen/d_border_bold" android:color="@color/d_outline" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/f7_assigned_bg" />
-            <corners android:radius="14dp" />
-            <stroke android:width="1dp" android:color="@color/f7_card_stroke" />
+            <solid android:color="@color/d_info_soft" />
+            <corners android:radius="@dimen/d_radius_md" />
+            <stroke android:width="@dimen/d_border_tag" android:color="@color/d_info" />
         </shape>
     </item>
 </selector>

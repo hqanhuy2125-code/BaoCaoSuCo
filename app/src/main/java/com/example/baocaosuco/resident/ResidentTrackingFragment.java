@@ -191,52 +191,11 @@ public class ResidentTrackingFragment extends Fragment {
             RecyclerView.ViewHolder holder = generic.createViewHolder(list, 0);
             generic.bindViewHolder(holder, i);
 
-            // One joined block: deadline pill, step bar and the unchanged incident card.
-            com.google.android.material.card.MaterialCardView block =
-                    new com.google.android.material.card.MaterialCardView(requireContext());
-            block.setRadius(getResources().getDimension(R.dimen.radius_l));
-            block.setCardElevation(dp(2));
-            block.setStrokeWidth(dp(1));
-            block.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.f7_card_stroke));
-            block.setCardBackgroundColor(onSurfaceColor(com.google.android.material.R.attr.colorSurface));
-            LinearLayout.LayoutParams blockParams = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            blockParams.bottomMargin = dp(12);
-            block.setLayoutParams(blockParams);
-
-            LinearLayout row = new LinearLayout(requireContext());
-            row.setOrientation(LinearLayout.VERTICAL);
-            row.setPadding(dp(8), dp(8), dp(8), 0);
-
-            LinearLayout top = new LinearLayout(requireContext());
-            top.setOrientation(LinearLayout.HORIZONTAL);
-            top.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            top.setPadding(dp(8), dp(4), dp(8), dp(4));
-            top.addView(pill(incident, now));
-            // The person in charge is already shown by the card itself.
-            row.addView(top);
-            row.addView(stepTracker(TrackedIncidents.stepOf(incident.getStatus())));
-
-            // The card keeps its content and click; only its own frame and badge go, because the
-            // block draws the frame and the pill already says "Quá hạn".
-            if (holder.itemView instanceof com.google.android.material.card.MaterialCardView) {
-                com.google.android.material.card.MaterialCardView card =
-                        (com.google.android.material.card.MaterialCardView) holder.itemView;
-                card.setStrokeWidth(0);
-                card.setCardElevation(0f);
-                card.setCardBackgroundColor(android.graphics.Color.TRANSPARENT);
-            }
-            View cardPill = holder.itemView.findViewById(R.id.tv_deadline_pill);
-            if (cardPill != null) cardPill.setVisibility(View.GONE);
-            View overdueBadge = holder.itemView.findViewById(R.id.tv_overdue_badge);
-            if (overdueBadge != null) overdueBadge.setVisibility(View.GONE);
-            ViewGroup.LayoutParams own = holder.itemView.getLayoutParams();
+            // Hướng D card: icon, tags (the deadline tag included), handler and 4-step progress.
             LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (own instanceof ViewGroup.MarginLayoutParams) cardParams.bottomMargin = 0;
-            row.addView(holder.itemView, cardParams);
-            block.addView(row);
-            list.addView(block);
+            cardParams.bottomMargin = dp(4);
+            list.addView(holder.itemView, cardParams);
         }
     }
 

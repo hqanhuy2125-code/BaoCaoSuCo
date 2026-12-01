@@ -14,6 +14,7 @@ import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 
 import com.example.baocaosuco.R;
+import com.example.baocaosuco.logic.IncidentStatus;
 import com.example.baocaosuco.data.incident.IncidentSnapshot;
 
 /**
@@ -125,5 +126,48 @@ public final class DeadlineUi {
         context.getTheme().resolveAttribute(
                 com.google.android.material.R.attr.colorOnSurfaceVariant, value, true);
         return value.data;
+    }
+
+    /**
+     * Hướng D 4-step progress: an outlined bar and the labels Đã gửi / Phân công / Xử lý / Xong.
+     * The step comes from the existing status (Mới 1, Đã phân công 2, Đang xử lý 3, Hoàn tất and
+     * Đã đóng 4); the words carry the meaning, the bar only shows it.
+     */
+    public static View progressSteps(Context context, IncidentStatus status) {
+        int step = Math.min(4, Math.max(1, TrackedIncidents.stepOf(status)));
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setContentDescription(context.getString(R.string.d_step_description, step));
+        com.example.baocaosuco.integration.ui.ShareBarView bar =
+                new com.example.baocaosuco.integration.ui.ShareBarView(context);
+        bar.setShare(step / 4f, ContextCompat.getColor(context, R.color.d_brand));
+        bar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        barParams.topMargin = dp(context, 8);
+        box.addView(bar, barParams);
+        LinearLayout labels = new LinearLayout(context);
+        labels.setOrientation(LinearLayout.HORIZONTAL);
+        labels.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        int[] names = {R.string.d_step_sent, R.string.d_step_assigned, R.string.d_step_progress,
+                R.string.d_step_done};
+        int[] gravity = {Gravity.START, Gravity.CENTER_HORIZONTAL, Gravity.CENTER_HORIZONTAL, Gravity.END};
+        for (int i = 0; i < names.length; i++) {
+            TextView label = new TextView(context);
+            label.setText(names[i]);
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+            label.setGravity(gravity[i]);
+            label.setMaxLines(1);
+            label.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(context,
+                    R.font.be_vietnam_pro_extrabold));
+            label.setTextColor(ContextCompat.getColor(context,
+                    i < step ? R.color.d_ink : R.color.d_muted));
+            labels.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        labelParams.topMargin = dp(context, 5);
+        box.addView(labels, labelParams);
+        return box;
     }
 }

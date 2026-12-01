@@ -13,7 +13,6 @@
         android:id="@+id/container_merged_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_gradient_header"
         android:orientation="vertical"
         android:paddingStart="16dp"
         android:paddingTop="12dp"
@@ -43,7 +42,7 @@
                     android:contentDescription="@string/header_back"
                     android:src="@drawable/ic_arrow_back"
                     android:visibility="gone"
-                    app:tint="@color/white" />
+                    app:tint="@color/d_ink" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -55,8 +54,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/resident_welcome"
-                    android:textColor="#F0F8FF"
-                    android:textSize="14sp" />
+                    android:textAppearance="@style/TextAppearance.D.Meta" />
 
                 <TextView
                     android:id="@+id/title_text"
@@ -64,9 +62,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="@string/resident_title"
-                    android:textColor="@color/white"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:textAppearance="@style/TextAppearance.D.Title" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -80,23 +76,25 @@
 
                 <ImageButton
                     android:id="@+id/theme_toggle_button"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_d_round_button"
+                    android:padding="10dp"
                     android:contentDescription="@string/gd_ui_toggle_theme"
                     android:src="@drawable/ic_theme_toggle"
-                    app:tint="@color/white" />
+                    app:tint="@color/d_ink" />
 
                 <ImageButton
                     android:id="@+id/logout_button"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:layout_marginStart="8dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/bg_d_round_button"
+                    android:padding="10dp"
                     android:contentDescription="@string/logout"
                     android:src="@drawable/ic_logout"
                     android:visibility="gone"
-                    app:tint="@color/white" />
+                    app:tint="@color/d_ink" />
             </LinearLayout>
         </RelativeLayout>
 

@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.baocaosuco.R;
+import com.example.baocaosuco.integration.ui.DTag;
 import com.example.baocaosuco.data.incident.IncidentSnapshot;
 import com.example.baocaosuco.data.repository.FirebaseIncidentRepository;
 import com.example.baocaosuco.data.repository.IncidentRepository;
@@ -160,29 +161,77 @@ public class ResidentPendingFragment extends Fragment {
             ((ResidentMainActivity) getActivity()).refreshPendingBadge();
         }
 
+        // Notification style: what waits for the resident first (as before, longest wait first), then
+        // the status of the other incidents, newest change first. Built from the loaded incidents only.
+        List<IncidentSnapshot> others = new java.util.ArrayList<>();
+        for (IncidentSnapshot row : rows) {
+            if (row != null && uid != null && uid.equals(row.getResidentId())
+                    && !pending.contains(row)) {
+                others.add(row);
+            }
+        }
+        java.util.Collections.sort(others, (a, b) -> Long.compare(b.getUpdatedAtMillis(),
+                a.getUpdatedAtMillis()));
+        List<IncidentSnapshot> shown = new java.util.ArrayList<>(pending);
+        shown.addAll(others);
+
         list.removeAllViews();
-        empty.setVisibility(pending.isEmpty() && !loading ? View.VISIBLE : View.GONE);
-        adapter.setItems(pending);
-        @SuppressWarnings({"unchecked", "rawtypes"})
-        RecyclerView.Adapter generic = adapter;
+        empty.setVisibility(shown.isEmpty() && !loading ? View.VISIBLE : View.GONE);
+        if (!loading) {
+            status.setText(pending.isEmpty() ? getString(R.string.d_notif_none_unread)
+                    : getString(R.string.d_notif_unread, pending.size()));
+        }
         long now = System.currentTimeMillis();
-        for (int i = 0; i < pending.size(); i++) {
-            RecyclerView.ViewHolder holder = generic.createViewHolder(list, 0);
-            generic.bindViewHolder(holder, i);
-            // One line above the unchanged card; the card keeps its own click to the detail.
-            LinearLayout row = new LinearLayout(requireContext());
-            row.setOrientation(LinearLayout.VERTICAL);
-            TextView ago = new TextView(requireContext());
-            ago.setText(agoText(pending.get(i), now));
-            ago.setTextSize(12);
-            ago.setPadding(Math.round(4 * getResources().getDisplayMetrics().density),
-                    Math.round(8 * getResources().getDisplayMetrics().density), 0, 0);
-            ago.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(),
-                    R.color.f7_completed_fg));
-            row.addView(ago);
-            row.addView(holder.itemView);
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (IncidentSnapshot incident : shown) {
+            View row = inflater.inflate(R.layout.item_notification, list, false);
+            bindNotification(row, incident, pending.contains(incident), now);
+            row.setOnClickListener(v -> {
+                Intent intent = new Intent(requireContext(), ResidentDetailActivity.class);
+                intent.putExtra("incident_id", incident.getId());
+                startActivity(intent);
+            });
             list.addView(row);
         }
+    }
+
+    private void bindNotification(View row, IncidentSnapshot incident, boolean unread, long now) {
+        String title = incident.getTitle() == null ? "" : incident.getTitle();
+        String handler = incident.getAssignedTo() == null ? "" : incident.getAssignedTo().trim();
+        int titleRes;
+        String text;
+        int icon;
+        DTag.Tone tone;
+        switch (incident.getStatus()) {
+            case COMPLETED:
+                titleRes = R.string.d_notif_confirm_title; text = getString(R.string.d_notif_confirm_text, title);
+                icon = R.drawable.ic_check_circle; tone = DTag.Tone.OK; break;
+            case ASSIGNED:
+                titleRes = R.string.d_notif_assigned_title;
+                text = handler.isEmpty() ? getString(R.string.d_notif_assigned_text, title)
+                        : getString(R.string.d_notif_assigned_by_text, title, handler);
+                icon = R.drawable.ic_person; tone = DTag.Tone.INFO; break;
+            case IN_PROGRESS:
+                titleRes = R.string.d_notif_progress_title;
+                text = handler.isEmpty() ? getString(R.string.d_notif_progress_text, title)
+                        : getString(R.string.d_notif_progress_by_text, title, handler);
+                icon = R.drawable.ic_wrench; tone = DTag.Tone.WARN; break;
+            case CLOSED:
+                titleRes = R.string.d_notif_closed_title; text = getString(R.string.d_notif_closed_text, title);
+                icon = R.drawable.ic_check_circle; tone = DTag.Tone.OK; break;
+            default:
+                titleRes = R.string.d_notif_sent_title; text = getString(R.string.d_notif_sent_text, title);
+                icon = R.drawable.ic_incident; tone = DTag.Tone.INFO;
+        }
+        ((TextView) row.findViewById(R.id.tv_notification_title)).setText(titleRes);
+        ((TextView) row.findViewById(R.id.tv_notification_text)).setText(text);
+        ((TextView) row.findViewById(R.id.tv_notification_time)).setText(unread
+                ? agoText(incident, now)
+                : android.text.format.DateUtils.getRelativeTimeSpanString(incident.getUpdatedAtMillis(),
+                        now, android.text.format.DateUtils.MINUTE_IN_MILLIS));
+        DTag.circle((android.widget.ImageView) row.findViewById(R.id.iv_notification_icon), icon, tone);
+        row.findViewById(R.id.dot_notification_unread).setVisibility(unread ? View.VISIBLE : View.GONE);
+        if (unread) row.setBackgroundResource(R.drawable.bg_d_tile_accent);
     }
 
     private String agoText(IncidentSnapshot incident, long now) {

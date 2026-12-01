@@ -15,6 +15,7 @@
     <!-- Clear Horizontal Separator Line / Divider directly above Bottom Navigation Bar -->
     <View
         android:id="@+id/nav_divider_line"
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="1.5dp"
         android:layout_marginBottom="8dp"
@@ -28,7 +29,7 @@
         android:layout_height="wrap_content"
         android:minHeight="@dimen/nav_bar_height"
         android:background="@drawable/bg_floating_nav_bar"
-        android:elevation="10dp"
+        android:elevation="0dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="0dp"
@@ -43,7 +44,7 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/sel_d_nav_item"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
@@ -56,7 +57,7 @@
                 android:layout_width="@dimen/icon_size_m"
                 android:layout_height="@dimen/icon_size_m"
                 android:src="@drawable/ic_nav_home"
-                app:tint="@color/f7_nav_active"
+                app:tint="@color/d_brand_ink"
                 android:contentDescription="@string/nav_home" />
 
             <TextView
@@ -90,7 +91,7 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/sel_d_nav_item"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
@@ -103,7 +104,7 @@
                 android:layout_width="@dimen/icon_size_m"
                 android:layout_height="@dimen/icon_size_m"
                 android:src="@drawable/ic_nav_tracking"
-                app:tint="@color/f7_nav"
+                app:tint="@color/d_ink"
                 android:contentDescription="@string/nav_tracking" />
 
             <TextView
@@ -118,7 +119,7 @@
                 app:autoSizeTextType="uniform"
                 android:maxLines="1"
                 android:text="@string/nav_tracking"
-                android:textColor="@color/f7_nav" />
+                android:textColor="@color/d_ink" />
 
             <View
                 android:id="@+id/dot_nav_tracking"
@@ -150,7 +151,7 @@
                 android:importantForAccessibility="noHideDescendants"
                 android:clickable="false"
                 android:focusable="false"
-                android:elevation="4dp"
+                android:elevation="0dp"
                 android:gravity="center">
 
                 <ImageView
@@ -187,7 +188,7 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/sel_d_nav_item"
             android:clickable="true"
             android:contentDescription="@string/nav_pending"
             android:focusable="true"
@@ -207,7 +208,7 @@
                     android:layout_height="@dimen/icon_size_m"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_nav_pending"
-                    app:tint="@color/f7_nav" />
+                    app:tint="@color/d_ink" />
 
                 <TextView
                     android:id="@+id/tv_nav_pending_badge"
@@ -217,13 +218,13 @@
                     android:layout_marginStart="12dp"
                     android:layout_marginTop="-6dp"
                     android:layout_marginEnd="-12dp"
-                    android:background="@drawable/bg_badge_overdue"
+                    android:background="@drawable/bg_d_tag_danger"
                     android:gravity="center"
                     android:importantForAccessibility="no"
                     android:minWidth="16dp"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
-                    android:textColor="@color/f7_warning"
+                    android:textColor="@color/d_danger"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
@@ -241,7 +242,7 @@
                 app:autoSizeTextType="uniform"
                 android:maxLines="1"
                 android:text="@string/nav_pending"
-                android:textColor="@color/f7_nav" />
+                android:textColor="@color/d_ink" />
 
             <View
                 android:id="@+id/dot_nav_pending"
@@ -259,7 +260,7 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/sel_d_nav_item"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
@@ -272,7 +273,7 @@
                 android:layout_width="@dimen/icon_size_m"
                 android:layout_height="@dimen/icon_size_m"
                 android:src="@drawable/ic_nav_profile"
-                app:tint="@color/f7_nav"
+                app:tint="@color/d_ink"
                 android:contentDescription="@string/nav_profile_tab" />
 
             <TextView
@@ -287,7 +288,7 @@
                 app:autoSizeTextType="uniform"
                 android:maxLines="1"
                 android:text="@string/nav_profile_tab"
-                android:textColor="@color/f7_nav" />
+                android:textColor="@color/d_ink" />
 
             <View
                 android:id="@+id/dot_nav_profile"

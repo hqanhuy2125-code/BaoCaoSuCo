@@ -49,6 +49,8 @@ public class ResidentListFragment extends Fragment implements ResidentForeground
         if (state == null && getArguments() != null && getArguments().getInt(ARG_FILTER, 0) != 0) {
             ui.showFilter(getArguments().getInt(ARG_FILTER));
         }
+        view.findViewById(R.id.card_home_cta).setOnClickListener(
+                v -> ((ResidentMainActivity) requireActivity()).switchToCreateIncident());
         view.findViewById(R.id.btn_empty_create).setOnClickListener(
                 v -> ((ResidentMainActivity) requireActivity()).switchToCreateIncident());
         return view;

@@ -1,4 +1,4 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true" android:color="@color/f7_link" />
-    <item android:color="@color/f7_outline" />
+    <item android:state_focused="true" android:color="@color/d_brand" />
+    <item android:color="@color/d_outline" />
 </selector>
