@@ -29,7 +29,7 @@ public class ResidentDetailActivity extends AppCompatActivity implements Residen
 
     private ImageButton btnBack;
     private TextView tvDetailPriority, tvDetailStatus, tvDetailTitle, tvDetailLocation, tvDetailCreatedAt, tvDetailDesc, tvDetailHandler;
-    private MaterialCardView cardResidentConfirm;
+    private View cardResidentConfirm;
     private MaterialButton btnConfirmDone, btnConfirmNotDone;
     private TextView message;
     private RecyclerView timeline;
@@ -162,7 +162,7 @@ public class ResidentDetailActivity extends AppCompatActivity implements Residen
             DeadlineUi.applyPill(findViewById(R.id.tv_detail_deadline_pill), incident, now);
             android.widget.LinearLayout steps = findViewById(R.id.layout_detail_steps);
             steps.removeAllViews();
-            steps.addView(DeadlineUi.stepTracker(this, TrackedIncidents.stepOf(incident.getStatus())));
+            steps.addView(DeadlineUi.progressSteps(this, incident.getStatus()));
         }
         tvDetailHandler.setText("Người xử lý: "
                 + (incident.getAssignedTo() == null ? "Chưa phân công" : incident.getAssignedTo())

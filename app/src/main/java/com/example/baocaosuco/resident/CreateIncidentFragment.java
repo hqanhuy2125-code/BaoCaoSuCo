@@ -144,14 +144,25 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
                     button.getContext(), R.color.f7_photo_button_fg));
         }
 
+        // Hướng D: both photo buttons are pills with a bold black outline.
+        float photoDensity = getResources().getDisplayMetrics().density;
+        for (MaterialButton button : new MaterialButton[]{btnCaptureDynamic, btnGalleryDynamic}) {
+            button.setStrokeWidth(Math.round(3 * photoDensity));
+            button.setStrokeColor(androidx.core.content.ContextCompat.getColorStateList(
+                    requireContext(), R.color.d_outline));
+            button.setCornerRadius(Math.round(getResources().getDimension(R.dimen.d_radius_pill)));
+            button.setAllCaps(false);
+        }
         // The gallery button is the secondary action: outlined, same colour family.
         btnGalleryDynamic.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
                 android.graphics.Color.TRANSPARENT));
-        btnGalleryDynamic.setStrokeColor(androidx.appcompat.content.res.AppCompatResources
-                .getColorStateList(requireContext(), R.color.f7_button_primary));
-        btnGalleryDynamic.setStrokeWidth(Math.round(2 * getResources().getDisplayMetrics().density));
+        btnGalleryDynamic.setStrokeColor(androidx.core.content.ContextCompat.getColorStateList(
+                requireContext(), R.color.d_outline));
+        btnGalleryDynamic.setStrokeWidth(Math.round(3 * getResources().getDisplayMetrics().density));
+        btnGalleryDynamic.setBackgroundTintList(androidx.core.content.ContextCompat.getColorStateList(
+                requireContext(), R.color.d_surface));
         btnGalleryDynamic.setTextColor(androidx.core.content.ContextCompat.getColor(
-                requireContext(), R.color.f7_nav_active));
+                requireContext(), R.color.d_ink));
 
         message = new TextView(requireContext());
         message.setId(R.id.incident_form_message);

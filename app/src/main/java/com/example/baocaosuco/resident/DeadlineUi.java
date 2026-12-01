@@ -155,9 +155,11 @@ public final class DeadlineUi {
         for (int i = 0; i < names.length; i++) {
             TextView label = new TextView(context);
             label.setText(names[i]);
-            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
             label.setGravity(gravity[i]);
             label.setMaxLines(1);
+            // Large text: the label shrinks to its quarter of the bar instead of being cut.
+            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                    label, 7, 10, 1, TypedValue.COMPLEX_UNIT_SP);
             label.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(context,
                     R.font.be_vietnam_pro_extrabold));
             label.setTextColor(ContextCompat.getColor(context,

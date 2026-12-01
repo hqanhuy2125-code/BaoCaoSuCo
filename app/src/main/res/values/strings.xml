@@ -162,7 +162,7 @@
     <string name="faq_a3">Hiện ứng dụng chưa hỗ trợ sửa hoặc hủy báo cáo đã gửi.</string>
     <string name="faq_q4">Ai xem được báo cáo của tôi?</string>
     <string name="faq_a4">Chỉ bạn và ban quản lý xem được báo cáo của bạn.</string>
-    <string name="account_row_tracking">Theo dõi tiến độ</string>
+    <string name="account_row_tracking">Sự cố của tôi</string>
     <string name="account_row_pending">Sự cố cần xác nhận</string>
     <string name="account_section_settings">Cài đặt</string>
     <string name="account_member_since">Thành viên từ %1$s</string>
