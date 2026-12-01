@@ -24,10 +24,11 @@
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:layout_alignParentEnd="true"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:background="@drawable/bg_d_round_button"
                 android:contentDescription="@string/app_name"
+                android:padding="10dp"
                 android:src="@drawable/ic_theme_toggle"
-                app:tint="?attr/colorOnSurface" />
+                app:tint="@color/d_ink" />
         </RelativeLayout>
 
         <!-- Brand Icon / Maintenance Theme Illustration -->
@@ -41,10 +42,12 @@
 
             <ImageView
                 android:id="@+id/iv_gear_anim"
-                android:layout_width="80dp"
-                android:layout_height="80dp"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:background="@drawable/bg_d_logo"
+                android:padding="24dp"
                 android:src="@drawable/ic_gear"
-                app:tint="@color/pink_primary"
+                app:tint="@color/d_ink"
                 android:contentDescription="@string/app_name" />
 
             <TextView
@@ -53,8 +56,8 @@
                 android:layout_marginTop="12dp"
                 android:text="@string/app_name"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="22sp"
-                android:textStyle="bold"
+                android:textSize="30sp"
+                android:fontFamily="@font/be_vietnam_pro_extrabold"
                 android:textAlignment="center" />
 
             <TextView
@@ -68,14 +71,10 @@
         </LinearLayout>
 
         <!-- Main Card Layout -->
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout
+            style="@style/Widget.D.Card"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="6dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="?attr/colorOnSurface"
-            app:cardBackgroundColor="?attr/colorSurface">
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -101,13 +100,12 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/til_name"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        style="@style/Widget.App.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:visibility="gone"
-                        app:hintTextColor="@color/pink_primary"
-                        app:boxStrokeColor="@color/pink_primary">
+                        app:hintTextColor="@color/d_brand">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_name"
@@ -120,13 +118,12 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/til_room"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        style="@style/Widget.App.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:visibility="gone"
-                        app:hintTextColor="@color/pink_primary"
-                        app:boxStrokeColor="@color/pink_primary">
+                        app:hintTextColor="@color/d_brand">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_room"
@@ -140,13 +137,12 @@
                     <!-- Email Input with Real-time error prompting -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/til_email"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        style="@style/Widget.App.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         app:errorEnabled="true"
-                        app:hintTextColor="@color/pink_primary"
-                        app:boxStrokeColor="@color/pink_primary">
+                        app:hintTextColor="@color/d_brand">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_email"
@@ -160,13 +156,12 @@
                     <!-- Password Input -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/til_password"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        style="@style/Widget.App.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:errorEnabled="true"
                         app:passwordToggleEnabled="true"
-                        app:hintTextColor="@color/pink_primary"
-                        app:boxStrokeColor="@color/pink_primary">
+                        app:hintTextColor="@color/d_brand">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_password"
@@ -185,15 +180,12 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_action"
+                            style="@style/Widget.App.Button.Primary"
                             android:layout_width="match_parent"
                             android:layout_height="52dp"
-                            android:background="@drawable/bg_button_primary"
                             android:text="@string/btn_login"
-                            android:textColor="@color/white"
-                            android:textSize="15sp"
-                            android:textStyle="bold"
-                            app:backgroundTint="@null"
-                            app:cornerRadius="12dp" />
+                            android:textSize="16sp"
+                            app:cornerRadius="@dimen/d_radius_pill" />
 
                         <ProgressBar
                             android:id="@+id/pb_login_loading"
@@ -221,18 +213,21 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/auth_check_verification"
+                        style="@style/Widget.App.Button.Primary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/auth_verification_check" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/auth_resend_verification"
+                        style="@style/Widget.App.Button.Secondary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/auth_verification_resend" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/auth_switch_account"
+                        style="@style/Widget.App.Button.Secondary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/auth_verification_switch" />
@@ -254,26 +249,25 @@
                     android:layout_marginTop="16dp"
                     android:padding="8dp"
                     android:text="@string/switch_to_register"
-                    android:textColor="@color/blue_primary"
+                    android:textColor="@color/d_brand"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <!-- Google Integration Button -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_google_auth"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    style="@style/Widget.App.Button.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:text="@string/btn_google_signin"
-                    android:textColor="?attr/colorOnSurface"
                     android:textSize="14sp"
-                    app:cornerRadius="12dp"
+                    app:cornerRadius="@dimen/d_radius_pill"
                     app:icon="@drawable/ic_google"
                     app:iconGravity="textStart"
                     app:iconPadding="10dp"
-                    app:strokeColor="?attr/colorOnSurface" />
+                    />
 
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
     </LinearLayout>
 </ScrollView>
