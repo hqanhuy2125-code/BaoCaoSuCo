@@ -42,4 +42,17 @@ public final class DTag {
         view.setTypeface(ResourcesCompat.getFont(view.getContext(), R.font.be_vietnam_pro_extrabold));
         view.setSingleLine(true);
     }
+
+    /** Round icon holder: -soft fill, 3dp ring and icon tint in the tone's colour. */
+    public static void circle(android.widget.ImageView view, int iconRes, Tone tone) {
+        float density = view.getResources().getDisplayMetrics().density;
+        GradientDrawable shape = new GradientDrawable();
+        shape.setShape(GradientDrawable.OVAL);
+        shape.setColor(ContextCompat.getColor(view.getContext(), tone.soft));
+        shape.setStroke(Math.round(3 * density), ContextCompat.getColor(view.getContext(), tone.text));
+        view.setBackground(shape);
+        view.setImageResource(iconRes);
+        view.setImageTintList(android.content.res.ColorStateList.valueOf(
+                ContextCompat.getColor(view.getContext(), tone.text)));
+    }
 }

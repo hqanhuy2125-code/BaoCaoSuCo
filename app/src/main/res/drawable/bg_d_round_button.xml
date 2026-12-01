@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hướng D round icon button: surface fill, 3dp outline. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/d_surface" />
+            <stroke
+                android:width="@dimen/d_border_bold"
+                android:color="@color/d_outline" />
+        </shape>
+    </item>
+</ripple>

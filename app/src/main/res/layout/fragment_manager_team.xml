@@ -29,9 +29,10 @@
 
             <ImageButton
                 android:id="@+id/btn_team_refresh"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:padding="10dp"
+                android:background="@drawable/bg_d_round_button"
                 android:contentDescription="@string/stats_refresh"
                 android:src="@drawable/ic_refresh"
                 app:tint="?attr/colorOnSurface" />
@@ -97,15 +98,11 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
+                style="@style/Widget.D.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_m"
-                app:cardCornerRadius="@dimen/radius_l"
-                app:cardElevation="3dp"
-                app:strokeWidth="1.5dp"
-                app:strokeColor="@color/pink_primary"
-                app:cardBackgroundColor="?attr/colorSurface">
+                android:layout_marginTop="@dimen/spacing_m">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -123,7 +120,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_team_view_unassigned"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        style="@style/Widget.App.Button.Secondary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_s"
@@ -131,18 +128,14 @@
                         android:text="@string/team_view_unassigned"
                         android:visibility="gone" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
+                style="@style/Widget.D.Search"
                 android:id="@+id/til_team_search"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_m"
-                app:cardBackgroundColor="?attr/colorSurface"
-                app:cardCornerRadius="@dimen/radius_m"
-                app:cardElevation="2dp"
-                app:strokeColor="@color/f7_card_stroke"
-                app:strokeWidth="1dp">
+                android:layout_marginTop="@dimen/spacing_m">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -176,7 +169,7 @@
                         android:textColorHint="?attr/colorOnSurfaceVariant"
                         android:textSize="@dimen/text_body" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
             <LinearLayout
                 android:id="@+id/team_list_container"

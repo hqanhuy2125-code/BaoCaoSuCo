@@ -235,11 +235,11 @@ public class ManagerTeamFragment extends Fragment {
 
     int[] statusColors() {
         return new int[]{
-                ContextCompat.getColor(requireContext(), R.color.f7_new_fg),
-                ContextCompat.getColor(requireContext(), R.color.f7_assigned_fg),
-                ContextCompat.getColor(requireContext(), R.color.f7_progress_fg),
-                ContextCompat.getColor(requireContext(), R.color.f7_completed_fg),
-                ContextCompat.getColor(requireContext(), R.color.f7_closed_fg)};
+                ContextCompat.getColor(requireContext(), R.color.d_info),
+                ContextCompat.getColor(requireContext(), R.color.d_brand),
+                ContextCompat.getColor(requireContext(), R.color.d_warn),
+                ContextCompat.getColor(requireContext(), R.color.d_ok),
+                ContextCompat.getColor(requireContext(), R.color.d_muted)};
     }
 
     static String initialOf(String name) {

@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 public final class BarChartView extends View {
     private final Paint bar = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint outline = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private int[] values = new int[0];
     private String[] labels = new String[0];
@@ -25,6 +26,11 @@ public final class BarChartView extends View {
         float density = getResources().getDisplayMetrics().scaledDensity;
         text.setTextAlign(Paint.Align.CENTER);
         text.setTextSize(11 * density);
+        text.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(context,
+                com.example.baocaosuco.R.font.be_vietnam_pro_extrabold));
+        outline.setStyle(Paint.Style.STROKE);
+        outline.setStrokeWidth(3 * getResources().getDisplayMetrics().density);
+        outline.setColor(androidx.core.content.ContextCompat.getColor(context, com.example.baocaosuco.R.color.d_outline));
     }
 
     public void setData(int[] newValues, String[] newLabels, @ColorInt int barColor,
@@ -57,13 +63,16 @@ public final class BarChartView extends View {
         for (int value : values) max = Math.max(max, value);
         float slot = getWidth() / (float) count;
         float barWidth = slot * 0.55f;
-        float radius = 4 * density;
+        float radius = 8 * density;
         for (int i = 0; i < count; i++) {
             float centerX = slot * i + slot / 2f;
             float barHeight = values[i] == 0 ? 2 * density : chartHeight * values[i] / max;
             rect.set(centerX - barWidth / 2f, chartBottom - barHeight,
                     centerX + barWidth / 2f, chartBottom);
             canvas.drawRoundRect(rect, radius, radius, bar);
+            float half = outline.getStrokeWidth() / 2f;
+            rect.inset(half, half);
+            canvas.drawRoundRect(rect, radius, radius, outline);
             canvas.drawText(String.valueOf(values[i]), centerX,
                     chartBottom - barHeight - 4 * density, text);
             if (i < labels.length) {

@@ -14,14 +14,20 @@ import androidx.annotation.Nullable;
 public final class ShareBarView extends View {
     private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint outline = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
+    private final android.graphics.Path clip = new android.graphics.Path();
     private float fraction;
 
     public ShareBarView(Context context) { this(context, null); }
 
     public ShareBarView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
-        track.setColor(0x26808080);
+        // Hướng D: empty track in surface-2, 3dp outline all around.
+        track.setColor(androidx.core.content.ContextCompat.getColor(context, com.example.baocaosuco.R.color.d_surface_2));
+        outline.setStyle(Paint.Style.STROKE);
+        outline.setStrokeWidth(3 * getResources().getDisplayMetrics().density);
+        outline.setColor(androidx.core.content.ContextCompat.getColor(context, com.example.baocaosuco.R.color.d_outline));
     }
 
     public void setShare(float value, @ColorInt int color) {
@@ -32,20 +38,26 @@ public final class ShareBarView extends View {
 
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
-        int height = Math.round(12 * getResources().getDisplayMetrics().density);
+        int height = Math.round(16 * getResources().getDisplayMetrics().density);
         setMeasuredDimension(resolveSize(0, widthSpec), resolveSize(height, heightSpec));
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
+        float half = outline.getStrokeWidth() / 2f;
         float radius = getHeight() / 2f;
-        rect.set(0, 0, getWidth(), getHeight());
+        rect.set(half, half, getWidth() - half, getHeight() - half);
         canvas.drawRoundRect(rect, radius, radius, track);
         if (fraction > 0f) {
-            // Keep a visible stub for very small non-zero shares.
+            // Keep a visible stub for very small non-zero shares; clipped to the track shape.
+            clip.reset();
+            clip.addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW);
+            canvas.save();
+            canvas.clipPath(clip);
             float width = Math.max(getHeight(), getWidth() * fraction);
-            rect.set(0, 0, Math.min(width, getWidth()), getHeight());
-            canvas.drawRoundRect(rect, radius, radius, fill);
+            canvas.drawRect(0, 0, Math.min(width, getWidth()), getHeight(), fill);
+            canvas.restore();
         }
+        canvas.drawRoundRect(rect, radius, radius, outline);
     }
 }

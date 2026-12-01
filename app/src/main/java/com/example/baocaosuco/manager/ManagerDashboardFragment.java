@@ -196,23 +196,23 @@ public class ManagerDashboardFragment extends Fragment {
 
         statusContainer.removeAllViews();
         addShareRow(statusContainer, R.string.stats_status_new, stats.created(), stats.total(),
-                R.color.f7_new_fg);
+                R.color.d_info);
         addShareRow(statusContainer, R.string.stats_status_assigned, stats.assigned(), stats.total(),
-                R.color.f7_assigned_fg);
+                R.color.d_info);
         addShareRow(statusContainer, R.string.stats_status_in_progress, stats.inProgress(),
-                stats.total(), R.color.f7_progress_fg);
+                stats.total(), R.color.d_warn);
         addShareRow(statusContainer, R.string.stats_status_completed, stats.completed(),
-                stats.total(), R.color.f7_completed_fg);
+                stats.total(), R.color.d_ok);
         addShareRow(statusContainer, R.string.stats_status_closed, stats.closed(), stats.total(),
-                R.color.f7_closed_fg);
+                R.color.d_ok);
 
         priorityContainer.removeAllViews();
         addShareRow(priorityContainer, R.string.stats_priority_urgent, stats.urgent(), stats.total(),
-                R.color.f7_new_fg);
+                R.color.d_danger);
         addShareRow(priorityContainer, R.string.stats_priority_normal, stats.normal(), stats.total(),
-                R.color.f7_assigned_fg);
+                R.color.d_warn);
         addShareRow(priorityContainer, R.string.stats_priority_low, stats.low(), stats.total(),
-                R.color.f7_completed_fg);
+                R.color.d_info);
 
         com.google.firebase.auth.FirebaseUser user =
                 com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
@@ -279,7 +279,7 @@ public class ManagerDashboardFragment extends Fragment {
         }
         int textColor = MaterialColors.getColor(chart,
                 com.google.android.material.R.attr.colorOnSurface);
-        chart.setData(perDay, labels, ContextCompat.getColor(requireContext(), R.color.pink_primary),
+        chart.setData(perDay, labels, ContextCompat.getColor(requireContext(), R.color.d_brand),
                 textColor);
         chart.setContentDescription(description.toString());
     }
@@ -297,7 +297,7 @@ public class ManagerDashboardFragment extends Fragment {
             ((TextView) row.findViewById(R.id.tv_share_value))
                     .setText(getString(R.string.stats_workload_value, entry.count));
             ((ShareBarView) row.findViewById(R.id.share_bar)).setShare(entry.count / (float) max,
-                    ContextCompat.getColor(requireContext(), R.color.f7_assigned_fg));
+                    ContextCompat.getColor(requireContext(), R.color.d_info));
             // Tapping a name opens that handler's profile (same normalized key as the team tab).
             android.util.TypedValue ripple = new android.util.TypedValue();
             requireContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground,

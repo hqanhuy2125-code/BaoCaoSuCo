@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hướng D avatar: brand-2 fill, 3dp outline. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/d_brand_2" />
+    <stroke
+        android:width="@dimen/d_border_bold"
+        android:color="@color/d_outline" />
+</shape>

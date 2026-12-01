@@ -161,15 +161,15 @@ public final class AccountScreen {
 
     /** Outlined red sign-out button; the words and the dialog are unchanged. */
     private void styleLogout() {
+        // Hướng D: every action button is brand pink with white text and a bold black outline.
+        // Logging out still asks for confirmation before anything happens.
         com.google.android.material.button.MaterialButton logout =
                 activity.findViewById(R.id.btn_acc_logout);
-        int red = androidx.core.content.ContextCompat.getColor(activity, R.color.f7_warning);
-        logout.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                android.graphics.Color.TRANSPARENT));
-        logout.setTextColor(red);
-        logout.setIconTint(android.content.res.ColorStateList.valueOf(red));
-        logout.setStrokeColor(android.content.res.ColorStateList.valueOf(red));
-        logout.setStrokeWidth(Math.round(2 * activity.getResources().getDisplayMetrics().density));
+        logout.setBackgroundTintList(androidx.core.content.ContextCompat.getColorStateList(activity, R.color.d_brand));
+        logout.setTextColor(androidx.core.content.ContextCompat.getColor(activity, R.color.d_brand_ink));
+        logout.setIconTint(androidx.core.content.ContextCompat.getColorStateList(activity, R.color.d_brand_ink));
+        logout.setStrokeColor(androidx.core.content.ContextCompat.getColorStateList(activity, R.color.d_outline));
+        logout.setStrokeWidth(Math.round(3 * activity.getResources().getDisplayMetrics().density));
     }
 
     /** Brings the running resident screen back and asks it for a tab or the report form. */

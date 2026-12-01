@@ -480,15 +480,13 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_acc_logout"
+        style="@style/Widget.App.Button.Primary"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
+        android:layout_height="56dp"
         android:text="@string/profile_logout"
-        android:textColor="@color/white"
         android:textSize="15sp"
-        android:textStyle="bold"
-        app:cornerRadius="14dp"
-        app:backgroundTint="@color/pink_primary"
+        app:cornerRadius="@dimen/d_radius_pill"
         app:icon="@drawable/ic_logout"
-        app:iconTint="@color/white"
+        app:iconTint="@color/d_brand_ink"
         app:iconGravity="textStart" />
 </LinearLayout>

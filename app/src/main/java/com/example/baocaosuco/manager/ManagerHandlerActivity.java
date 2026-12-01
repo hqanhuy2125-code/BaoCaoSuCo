@@ -166,15 +166,15 @@ public class ManagerHandlerActivity extends AppCompatActivity {
 
         LinearLayout container = findViewById(R.id.handler_status_container);
         container.removeAllViews();
-        addShareRow(container, R.string.stats_status_new, handler.created(), handler.total(), R.color.f7_new_fg);
+        addShareRow(container, R.string.stats_status_new, handler.created(), handler.total(), R.color.d_info);
         addShareRow(container, R.string.stats_status_assigned, handler.assigned(), handler.total(),
-                R.color.f7_assigned_fg);
+                R.color.d_info);
         addShareRow(container, R.string.stats_status_in_progress, handler.inProgress(), handler.total(),
-                R.color.f7_progress_fg);
+                R.color.d_warn);
         addShareRow(container, R.string.stats_status_completed, handler.completed(), handler.total(),
-                R.color.f7_completed_fg);
+                R.color.d_ok);
         addShareRow(container, R.string.stats_status_closed, handler.closed(), handler.total(),
-                R.color.f7_closed_fg);
+                R.color.d_ok);
         content.setVisibility(View.VISIBLE);
         renderList();
     }

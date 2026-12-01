@@ -1,18 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.D.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/spacing_s"
     android:clickable="true"
-    android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
-    app:cardCornerRadius="@dimen/radius_m"
-    app:cardElevation="2dp"
-    app:strokeWidth="1dp"
-    app:strokeColor="?attr/colorOnSurface"
-    app:cardBackgroundColor="?attr/colorSurface">
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -24,13 +18,13 @@
 
         <TextView
             android:id="@+id/tv_handler_initial"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="@drawable/bg_profile_initial"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_d_avatar"
             android:gravity="center"
             android:importantForAccessibility="no"
-            android:textColor="@color/white"
-            android:textSize="20sp"
+            android:textColor="@color/d_ink"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -46,17 +40,14 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="@dimen/text_section_title"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.D.CardTitle" />
 
             <TextView
                 android:id="@+id/tv_handler_holding"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="@dimen/text_body" />
+                android:textAppearance="@style/TextAppearance.D.Body" />
 
             <com.example.baocaosuco.integration.ui.StackedBarView
                 android:id="@+id/bar_handler_status"
@@ -79,14 +70,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_s"
-            android:background="@drawable/bg_badge_overdue"
+            android:background="@drawable/bg_d_tag_danger"
             android:paddingStart="10dp"
             android:paddingTop="4dp"
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
-            android:textColor="@color/f7_warning"
+            android:textColor="@color/d_danger"
             android:textSize="@dimen/text_caption"
             android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</FrameLayout>

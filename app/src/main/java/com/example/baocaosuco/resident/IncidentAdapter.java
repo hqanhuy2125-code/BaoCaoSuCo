@@ -43,7 +43,7 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_incident, parent, false);
+                .inflate(isManager ? R.layout.item_incident_manager : R.layout.item_incident, parent, false);
         return new ViewHolder(view);
     }
 
@@ -67,6 +67,8 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
         private final TextView tvLocation;
         private final TextView tvTimestamp;
         private final TextView tvHandler;
+        private final android.widget.ImageView ivStatusIcon;
+        private final android.widget.Button btnAction;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -78,6 +80,8 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
             tvLocation = itemView.findViewById(R.id.tv_location);
             tvTimestamp = itemView.findViewById(R.id.tv_timestamp);
             tvHandler = itemView.findViewById(R.id.tv_handler);
+            ivStatusIcon = itemView.findViewById(R.id.iv_status_icon);
+            btnAction = itemView.findViewById(R.id.btn_incident_action);
         }
 
         public void bind(IncidentSnapshot item, boolean isManager, OnItemClickListener listener) {
@@ -107,12 +111,19 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
             tvTimestamp.setText(IncidentUiText.time(item.getCreatedAtMillis()));
 
             String handler = item.getAssignedTo();
-            if (handler != null && !handler.trim().isEmpty()) {
+            boolean hasHandler = handler != null && !handler.trim().isEmpty();
+            if (hasHandler) {
                 tvHandler.setText("Phụ trách: " + handler);
+                tvHandler.setVisibility(View.VISIBLE);
+            } else if (isManager && item.getStatus() == com.example.baocaosuco.logic.IncidentStatus.NEW) {
+                tvHandler.setText(R.string.manager_card_unassigned);
                 tvHandler.setVisibility(View.VISIBLE);
             } else {
                 tvHandler.setVisibility(View.GONE);
             }
+
+            if (isManager) bindManagerExtras(item, overdue || pill && TrackedIncidents.urgencyOf(
+                    item.getDueAtMillis(), now) == TrackedIncidents.Urgency.OVERDUE, listener);
 
             com.example.baocaosuco.integration.ui.UiMotion.press(itemView, false);
             itemView.setOnClickListener(v -> {
@@ -120,6 +131,36 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
                     listener.onItemClick(item);
                 }
             });
+        }
+
+        /** Manager card: status icon, and an action button that opens the same detail screen. */
+        private void bindManagerExtras(IncidentSnapshot item, boolean late, OnItemClickListener listener) {
+            com.example.baocaosuco.logic.IncidentStatus status = item.getStatus();
+            com.example.baocaosuco.integration.ui.DTag.Tone tone;
+            int icon;
+            int label;
+            switch (status) {
+                case COMPLETED:
+                case CLOSED:
+                    tone = com.example.baocaosuco.integration.ui.DTag.Tone.OK; icon = R.drawable.ic_check_circle;
+                    label = R.string.manager_action_view; break;
+                case IN_PROGRESS:
+                    tone = com.example.baocaosuco.integration.ui.DTag.Tone.WARN; icon = R.drawable.ic_wrench;
+                    label = R.string.manager_action_update; break;
+                case ASSIGNED:
+                    tone = com.example.baocaosuco.integration.ui.DTag.Tone.INFO; icon = R.drawable.ic_person;
+                    label = R.string.manager_action_update; break;
+                default:
+                    tone = com.example.baocaosuco.integration.ui.DTag.Tone.INFO; icon = R.drawable.ic_incident;
+                    label = R.string.manager_action_assign;
+            }
+            if (late && status != com.example.baocaosuco.logic.IncidentStatus.COMPLETED
+                    && status != com.example.baocaosuco.logic.IncidentStatus.CLOSED) {
+                tone = com.example.baocaosuco.integration.ui.DTag.Tone.DANGER; icon = R.drawable.ic_urgent;
+            }
+            com.example.baocaosuco.integration.ui.DTag.circle(ivStatusIcon, icon, tone);
+            btnAction.setText(label);
+            btnAction.setOnClickListener(v -> { if (listener != null) listener.onItemClick(item); });
         }
     }
 }

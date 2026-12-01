@@ -170,10 +170,11 @@ public class ManagerMainActivity extends AppCompatActivity {
 
     private void styleNavigationItem(int item, int icon, int label, int dot, boolean selected) {
         findViewById(item).setSelected(selected);
-        int color = ContextCompat.getColor(this, selected ? R.color.f7_nav_active : R.color.f7_nav);
+        // Selected tab: white on the brand pill; the others: ink on the bar. The pill replaces the dot.
+        int color = ContextCompat.getColor(this, selected ? R.color.d_brand_ink : R.color.d_ink);
         ((ImageView) findViewById(icon)).setColorFilter(color);
         ((TextView) findViewById(label)).setTextColor(color);
-        findViewById(dot).setVisibility(selected ? View.VISIBLE : View.GONE);
+        findViewById(dot).setVisibility(View.GONE);
     }
 
     private void setGreetingText(String name) {

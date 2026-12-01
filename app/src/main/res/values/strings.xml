@@ -229,4 +229,8 @@
     <string name="account_row_guide">Hướng dẫn &amp; câu hỏi thường gặp</string>
     <string name="guide_title">Hướng dẫn &amp; câu hỏi thường gặp</string>
     <string name="incident_code_copied">Đã sao chép mã sự cố</string>
+    <string name="manager_action_assign">Phân công</string>
+    <string name="manager_action_update">Cập nhật</string>
+    <string name="manager_action_view">Xem chi tiết</string>
+    <string name="manager_card_unassigned">Chưa phân công</string>
 </resources>

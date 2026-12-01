@@ -103,33 +103,28 @@
                 android:columnCount="2"
                 android:rowCount="3">
 
-                <com.google.android.material.card.MaterialCardView
+                <FrameLayout
+                    style="@style/Widget.D.Tile"
                     android:id="@+id/card_stat_total"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
-                    android:layout_margin="6dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground"
-                    app:cardCornerRadius="@dimen/radius_m"
-                    app:cardElevation="3dp"
-                    app:strokeWidth="1dp"
-                    app:strokeColor="@color/f7_card_stroke"
-                    app:cardBackgroundColor="?attr/colorSurface">
+                    android:layout_margin="6dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
                         android:orientation="vertical"
-                        android:padding="@dimen/spacing_l">
+                        android:padding="12dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stats_total_label"
-                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textColor="@color/d_ink"
                             android:textSize="@dimen/text_secondary" />
 
                         <TextView
@@ -138,39 +133,35 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
                             android:text="0"
-                            android:textColor="@color/pink_primary"
-                            android:textSize="28sp"
+                            android:textColor="@color/d_ink"
+                            android:textSize="30sp"
                             android:textStyle="bold" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                </FrameLayout>
 
-                <com.google.android.material.card.MaterialCardView
+                <FrameLayout
+                    style="@style/Widget.D.Tile"
                     android:id="@+id/card_stat_pending"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
-                    android:layout_margin="6dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground"
-                    app:cardCornerRadius="@dimen/radius_m"
-                    app:cardElevation="3dp"
-                    app:strokeWidth="1dp"
-                    app:strokeColor="@color/f7_card_stroke"
-                    app:cardBackgroundColor="?attr/colorSurface">
+                    android:layout_margin="6dp"
+                    android:background="@drawable/bg_d_tile_warn">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
                         android:orientation="vertical"
-                        android:padding="@dimen/spacing_l">
+                        android:padding="12dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stats_pending_label"
-                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textColor="@color/d_warn"
                             android:textSize="@dimen/text_secondary" />
 
                         <TextView
@@ -179,39 +170,35 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
                             android:text="0"
-                            android:textColor="@color/f7_new_fg"
-                            android:textSize="28sp"
+                            android:textColor="@color/d_warn"
+                            android:textSize="30sp"
                             android:textStyle="bold" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                </FrameLayout>
 
-                <com.google.android.material.card.MaterialCardView
+                <FrameLayout
+                    style="@style/Widget.D.Tile"
                     android:id="@+id/card_stat_processing"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
-                    android:layout_margin="6dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground"
-                    app:cardCornerRadius="@dimen/radius_m"
-                    app:cardElevation="3dp"
-                    app:strokeWidth="1dp"
-                    app:strokeColor="@color/f7_card_stroke"
-                    app:cardBackgroundColor="?attr/colorSurface">
+                    android:layout_margin="6dp"
+                    android:background="@drawable/bg_d_tile_info">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
                         android:orientation="vertical"
-                        android:padding="@dimen/spacing_l">
+                        android:padding="12dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stats_processing_label"
-                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textColor="@color/d_info"
                             android:textSize="@dimen/text_secondary" />
 
                         <TextView
@@ -220,39 +207,35 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
                             android:text="0"
-                            android:textColor="@color/f7_progress_fg"
-                            android:textSize="28sp"
+                            android:textColor="@color/d_info"
+                            android:textSize="30sp"
                             android:textStyle="bold" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                </FrameLayout>
 
-                <com.google.android.material.card.MaterialCardView
+                <FrameLayout
+                    style="@style/Widget.D.Tile"
                     android:id="@+id/card_stat_overdue"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
-                    android:layout_margin="6dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground"
-                    app:cardCornerRadius="@dimen/radius_m"
-                    app:cardElevation="3dp"
-                    app:strokeWidth="1dp"
-                    app:strokeColor="@color/f7_warning"
-                    app:cardBackgroundColor="?attr/colorSurface">
+                    android:layout_margin="6dp"
+                    android:background="@drawable/bg_d_tile_danger">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
                         android:orientation="vertical"
-                        android:padding="@dimen/spacing_l">
+                        android:padding="12dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stats_overdue_label"
-                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textColor="@color/d_danger"
                             android:textSize="@dimen/text_secondary" />
 
                         <TextView
@@ -261,41 +244,37 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
                             android:text="0"
-                            android:textColor="@color/f7_warning"
-                            android:textSize="28sp"
+                            android:textColor="@color/d_danger"
+                            android:textSize="30sp"
                             android:textStyle="bold" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                </FrameLayout>
 
-                <com.google.android.material.card.MaterialCardView
+                <FrameLayout
+                    style="@style/Widget.D.Tile"
                     android:id="@+id/card_stat_completed"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnSpan="2"
                     android:layout_columnWeight="1"
                     android:layout_gravity="fill_horizontal"
-                    android:layout_margin="6dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground"
-                    app:cardCornerRadius="@dimen/radius_m"
-                    app:cardElevation="3dp"
-                    app:strokeWidth="1dp"
-                    app:strokeColor="@color/f7_card_stroke"
-                    app:cardBackgroundColor="?attr/colorSurface">
+                    android:layout_margin="6dp"
+                    android:background="@drawable/bg_d_tile_ok">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
                         android:orientation="vertical"
-                        android:padding="@dimen/spacing_l">
+                        android:padding="12dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stats_completed_label"
-                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textColor="@color/d_ok"
                             android:textSize="@dimen/text_secondary" />
 
                         <TextView
@@ -304,23 +283,19 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
                             android:text="0"
-                            android:textColor="@color/f7_completed_fg"
-                            android:textSize="28sp"
+                            android:textColor="@color/d_ok"
+                            android:textSize="30sp"
                             android:textStyle="bold" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                </FrameLayout>
             </GridLayout>
 
             <!-- Status distribution (label + count + percent, never color only) -->
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
+                style="@style/Widget.D.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_l"
-                app:cardCornerRadius="@dimen/radius_l"
-                app:cardElevation="3dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/pink_primary"
-                app:cardBackgroundColor="?attr/colorSurface">
+                android:layout_marginTop="@dimen/spacing_l">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -343,17 +318,13 @@
                         android:layout_marginTop="@dimen/spacing_s"
                         android:orientation="vertical" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
+                style="@style/Widget.D.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_m"
-                app:cardCornerRadius="@dimen/radius_l"
-                app:cardElevation="3dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/pink_primary"
-                app:cardBackgroundColor="?attr/colorSurface">
+                android:layout_marginTop="@dimen/spacing_m">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -376,18 +347,14 @@
                         android:layout_marginTop="@dimen/spacing_s"
                         android:orientation="vertical" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
             <!-- Five most overdue incidents -->
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
+                style="@style/Widget.D.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_m"
-                app:cardCornerRadius="@dimen/radius_l"
-                app:cardElevation="3dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/f7_warning"
-                app:cardBackgroundColor="?attr/colorSurface">
+                android:layout_marginTop="@dimen/spacing_m">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -420,18 +387,14 @@
                         android:textSize="@dimen/text_body"
                         android:visibility="gone" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
             <!-- Seven-day chart -->
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
+                style="@style/Widget.D.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_m"
-                app:cardCornerRadius="@dimen/radius_l"
-                app:cardElevation="3dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/pink_primary"
-                app:cardBackgroundColor="?attr/colorSurface">
+                android:layout_marginTop="@dimen/spacing_m">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -453,18 +416,14 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_s" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
             <!-- Workload by free-text assignee -->
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
+                style="@style/Widget.D.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_m"
-                app:cardCornerRadius="@dimen/radius_l"
-                app:cardElevation="3dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/pink_primary"
-                app:cardBackgroundColor="?attr/colorSurface">
+                android:layout_marginTop="@dimen/spacing_m">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -505,19 +464,15 @@
                         android:textSize="@dimen/text_body"
                         android:visibility="gone" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
             <!-- Average age of open incidents + conventions -->
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
+                style="@style/Widget.D.Card"
                 android:id="@+id/card_stats_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_m"
-                app:cardCornerRadius="@dimen/radius_l"
-                app:cardElevation="3dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/pink_primary"
-                app:cardBackgroundColor="?attr/colorSurface">
+                android:layout_marginTop="@dimen/spacing_m">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -543,7 +498,7 @@
                         android:textSize="@dimen/text_secondary"
                         android:lineSpacingExtra="2dp" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
         </LinearLayout>
 
     </LinearLayout>

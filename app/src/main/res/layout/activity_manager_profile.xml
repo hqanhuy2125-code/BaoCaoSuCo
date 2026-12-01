@@ -22,19 +22,14 @@
             android:padding="@dimen/spacing_l">
 
             <!-- Kept: it has a real backend (the shared incident list) -->
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
+                style="@style/Widget.D.Card"
                 android:id="@+id/card_incident_management"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_l"
                 android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardCornerRadius="@dimen/radius_l"
-                app:cardElevation="2dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/f7_card_stroke"
-                app:cardBackgroundColor="?attr/colorSurface">
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -49,7 +44,7 @@
                         android:layout_height="@dimen/account_icon_size"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_nav_home"
-                        app:tint="@color/pink_primary" />
+                        app:tint="@color/d_brand" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -62,9 +57,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/profile_manager_incidents_title"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="@dimen/text_section_title"
-                            android:textStyle="bold" />
+                            android:textAppearance="@style/TextAppearance.D.CardTitle" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -82,7 +75,7 @@
                         android:src="@drawable/ic_chevron_right"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
             <include layout="@layout/include_account_body" />
         </LinearLayout>
