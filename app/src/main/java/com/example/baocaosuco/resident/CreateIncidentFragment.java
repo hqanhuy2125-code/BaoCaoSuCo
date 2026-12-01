@@ -160,6 +160,13 @@ public class CreateIncidentFragment extends Fragment implements ResidentIncident
         discardPending = new MaterialButton(requireContext(), null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
         discardPending.setText("Bỏ ảnh chờ gửi");
+        // Hướng D look for the button main added: bold black outline, ink text, pill.
+        discardPending.setStrokeWidth(Math.round(3 * getResources().getDisplayMetrics().density));
+        discardPending.setStrokeColor(androidx.core.content.ContextCompat.getColorStateList(
+                requireContext(), R.color.d_outline));
+        discardPending.setTextColor(androidx.core.content.ContextCompat.getColor(
+                requireContext(), R.color.d_ink));
+        discardPending.setCornerRadius(Math.round(getResources().getDimension(R.dimen.d_radius_pill)));
         discardPending.setVisibility(View.GONE);
         discardPending.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
                 .setMessage("Bỏ ảnh đang chờ gửi trên thiết bị? Báo cáo đã lưu vẫn được giữ.")
