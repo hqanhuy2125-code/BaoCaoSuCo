@@ -202,7 +202,17 @@ public class ManagerDetailActivity extends AppCompatActivity implements ManagerI
         IncidentUiText.applyStatusBadge(tvStatus, selected.getStatus());
         IncidentUiText.applyPriorityBadge(tvPriority, selected.getPriority());
         tvDesc.setText(selected.getDescription());
-        tvResident.setText("Mã sự cố: " + selected.getId());
+        String fullId = selected.getId();
+        tvResident.setText("Mã sự cố: #" + (fullId.length() > 8 ? fullId.substring(0, 8) : fullId));
+        tvResident.setOnLongClickListener(v -> {
+            android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
+                    getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+            if (clipboard == null) return false;
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Mã sự cố", fullId));
+            android.widget.Toast.makeText(this, R.string.incident_code_copied,
+                    android.widget.Toast.LENGTH_SHORT).show();
+            return true;
+        });
         tvCreatedAt.setText("Thời gian gửi: " + IncidentUiText.time(selected.getCreatedAtMillis()));
         TextView deadline = findViewById(R.id.tv_mgr_detail_deadline);
         deadline.setText("Hạn xử lý: " + IncidentUiText.time(selected.getDueAtMillis()));
@@ -218,6 +228,8 @@ public class ManagerDetailActivity extends AppCompatActivity implements ManagerI
         btnAssign.setVisibility(status == IncidentStatus.NEW ? View.VISIBLE : View.GONE);
         btnStartProcessing.setVisibility(status == IncidentStatus.ASSIGNED ? View.VISIBLE : View.GONE);
         btnComplete.setVisibility(status == IncidentStatus.IN_PROGRESS ? View.VISIBLE : View.GONE);
+        // Only one action is ever shown, so the divider between actions is not needed.
+        findViewById(R.id.divider_mgr_actions).setVisibility(View.GONE);
         findViewById(R.id.card_manager_actions).setVisibility(
                 status == IncidentStatus.COMPLETED || status == IncidentStatus.CLOSED ? View.GONE : View.VISIBLE);
         setActionsEnabled(canAct());

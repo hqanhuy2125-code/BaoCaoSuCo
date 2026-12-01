@@ -94,6 +94,7 @@ public final class AccountScreen {
     // ---- resident only: shortcuts and frequently asked questions ----
 
     private void bindResidentExtras() {
+        ((TextView) activity.findViewById(R.id.tv_acc_app_title)).setText(R.string.account_section_settings);
         styleLogout();
         if (manager) {
             arrangeBody(true);

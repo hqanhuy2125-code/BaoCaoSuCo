@@ -211,8 +211,10 @@ public class ManagerTeamFragment extends Fragment {
             badge.setText(getString(R.string.team_overdue_badge, handler.overdue()));
             badge.setVisibility(View.VISIBLE);
         }
-        ((StackedBarView) row.findViewById(R.id.bar_handler_status)).setSegments(statusCounts(handler),
-                statusColors());
+        StackedBarView bar = row.findViewById(R.id.bar_handler_status);
+        bar.setSegments(statusCounts(handler), statusColors());
+        // A bar made only of closed incidents would suggest work in hand: hide it at "Đang giữ 0".
+        bar.setVisibility(handler.holding() > 0 ? View.VISIBLE : View.GONE);
         ((TextView) row.findViewById(R.id.tv_handler_statuses)).setText(getString(
                 R.string.team_row_statuses, handler.created(), handler.assigned(), handler.inProgress(),
                 handler.completed(), handler.closed()));
