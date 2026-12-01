@@ -23,6 +23,7 @@ import com.google.android.material.chip.ChipGroup;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -46,8 +47,8 @@ public class ManagerHandlerActivity extends AppCompatActivity {
     private TextView status;
     private TextView state;
     private View retry;
+    private View more;
     private TextView listEmpty;
-    private boolean everLoaded;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +61,7 @@ public class ManagerHandlerActivity extends AppCompatActivity {
         status = findViewById(R.id.tv_handler_status);
         state = findViewById(R.id.tv_handler_state);
         retry = findViewById(R.id.btn_handler_retry);
+        more = findViewById(R.id.btn_handler_more);
         listEmpty = findViewById(R.id.tv_handler_list_empty);
         filters = findViewById(R.id.chip_group_handler);
 
@@ -73,7 +75,8 @@ public class ManagerHandlerActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_handler_back).setOnClickListener(v -> finish());
         findViewById(R.id.btn_handler_refresh).setOnClickListener(v -> pages.restart());
-        retry.setOnClickListener(v -> pages.restart());
+        retry.setOnClickListener(v -> pages.openMoreOrStop());
+        more.setOnClickListener(v -> pages.openMoreOrStop());
 
         pages = new IncidentListUi.PageLoader(new FirebaseIncidentRepository().managerPages(),
                 new IncidentListUi.PageLoader.Listener() {
@@ -103,53 +106,72 @@ public class ManagerHandlerActivity extends AppCompatActivity {
     }
 
     private void showLoadingOnly() {
-        content.setVisibility(View.GONE);
+        hideHandler();
         progress.setVisibility(View.VISIBLE);
         state.setVisibility(View.GONE);
         retry.setVisibility(View.GONE);
+        more.setVisibility(View.GONE);
         status.setText(R.string.stats_loading);
     }
 
     private void showPage(List<IncidentSnapshot> rows, boolean hasMore, boolean loading) {
-        if (rows.isEmpty() && loading && !everLoaded) { showLoadingOnly(); return; }
-        progress.setVisibility(loading ? View.VISIBLE : View.GONE);
-        long now = System.currentTimeMillis();
-        List<HandlerDirectory.Handler> handlers = HandlerDirectory.build(rows, now);
-        HandlerDirectory.Handler handler = HandlerDirectory.find(handlers, key);
-        if (handler == null) {
-            if (loading) return; // keep waiting: later pages may contain this name
-            content.setVisibility(View.GONE);
-            status.setText("");
-            state.setText(R.string.handler_not_found);
-            state.setVisibility(View.VISIBLE);
-            retry.setVisibility(View.VISIBLE);
+        if (rows.isEmpty() && loading) {
+            showLoadingOnly();
             return;
         }
-        everLoaded = true;
-        state.setVisibility(View.GONE);
+        progress.setVisibility(loading ? View.VISIBLE : View.GONE);
         retry.setVisibility(View.GONE);
+        more.setVisibility(!loading && hasMore ? View.VISIBLE : View.GONE);
+        long now = System.currentTimeMillis();
+        HandlerDirectory.Handler handler = HandlerDirectory.find(HandlerDirectory.build(rows, now), key);
         status.setText(getString(loading ? R.string.stats_loading_more
-                : hasMore ? R.string.stats_loaded_more : R.string.stats_loaded_note, rows.size())
-                + " · " + getString(R.string.stats_updated_at,
+                : hasMore ? R.string.stats_loaded_more : R.string.stats_loaded_note, rows.size()));
+        if (handler == null) {
+            hideHandler();
+            int message = missingHandlerMessage(hasMore, loading);
+            state.setVisibility(message == 0 ? View.GONE : View.VISIBLE);
+            if (message != 0) state.setText(message);
+            return;
+        }
+        state.setVisibility(View.GONE);
+        status.append(" · " + getString(R.string.stats_updated_at,
                 new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(now))));
         bind(handler, HandlerDirectory.incidentsOf(rows, key));
     }
 
+    static int missingHandlerMessage(boolean hasMore, boolean loading) {
+        if (loading) return 0;
+        return hasMore ? R.string.handler_pending_pages : R.string.handler_not_found;
+    }
+
     private void showError(List<IncidentSnapshot> rows, IncidentRepository.Error error) {
         progress.setVisibility(View.GONE);
+        more.setVisibility(View.GONE);
         retry.setVisibility(View.VISIBLE);
-        HandlerDirectory.Handler handler = HandlerDirectory.find(
-                HandlerDirectory.build(rows, System.currentTimeMillis()), key);
-        if (handler == null) {
-            content.setVisibility(View.GONE);
+        state.setText(getString(R.string.stats_error) + "\n" + IncidentUiText.error(error));
+        state.setVisibility(View.VISIBLE);
+
+        // PageLoader drops its cursor and rows on access errors; clear the bound cards too.
+        if (error == IncidentRepository.Error.AUTH_REQUIRED
+                || error == IncidentRepository.Error.PERMISSION_DENIED) {
+            hideHandler();
             status.setText("");
-            state.setText(getString(R.string.stats_error) + "\n" + IncidentUiText.error(error));
-            state.setVisibility(View.VISIBLE);
             return;
         }
-        state.setVisibility(View.GONE);
-        status.setText(getString(R.string.stats_loaded_partial, rows.size()));
-        bind(handler, HandlerDirectory.incidentsOf(rows, key));
+        status.setText(rows.isEmpty() ? "" : getString(R.string.stats_loaded_partial, rows.size()));
+        HandlerDirectory.Handler handler = HandlerDirectory.find(
+                HandlerDirectory.build(rows, System.currentTimeMillis()), key);
+        if (handler == null) hideHandler();
+        else bind(handler, HandlerDirectory.incidentsOf(rows, key));
+    }
+
+    private void hideHandler() {
+        mine = Collections.emptyList();
+        adapter.setItems(mine);
+        incidentContainer.removeAllViews();
+        LinearLayout statusRows = findViewById(R.id.handler_status_container);
+        statusRows.removeAllViews();
+        content.setVisibility(View.GONE);
     }
 
     private void bind(HandlerDirectory.Handler handler, List<IncidentSnapshot> incidents) {

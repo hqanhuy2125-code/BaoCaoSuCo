@@ -49,7 +49,16 @@ public class ResidentListFragment extends Fragment implements ResidentForeground
         if (state == null && getArguments() != null && getArguments().getInt(ARG_FILTER, 0) != 0) {
             ui.showFilter(getArguments().getInt(ARG_FILTER));
         }
-        view.findViewById(R.id.card_home_cta).setOnClickListener(
+        View createCard = view.findViewById(R.id.card_home_cta);
+        if (getResources().getConfiguration().screenHeightDp <= 520) {
+            // The center navigation action still opens the form on short screens.
+            createCard.setVisibility(View.GONE);
+            View content = (View) createCard.getParent();
+            content.setPaddingRelative(content.getPaddingStart(), 0, content.getPaddingEnd(), 0);
+            View list = view.findViewById(R.id.rv_incidents);
+            list.setPaddingRelative(list.getPaddingStart(), list.getPaddingTop(), list.getPaddingEnd(), 0);
+        }
+        createCard.setOnClickListener(
                 v -> ((ResidentMainActivity) requireActivity()).switchToCreateIncident());
         view.findViewById(R.id.btn_empty_create).setOnClickListener(
                 v -> ((ResidentMainActivity) requireActivity()).switchToCreateIncident());

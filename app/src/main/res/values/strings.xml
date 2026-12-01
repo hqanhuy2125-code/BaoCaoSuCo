@@ -115,6 +115,7 @@
     <string name="handler_filter_closed">Đã đóng</string>
     <string name="handler_incidents_title">Sự cố được giao (hạn gần nhất trước)</string>
     <string name="handler_list_empty">Không có sự cố nào ở bộ lọc này</string>
+    <string name="handler_pending_pages">Chưa tìm thấy người xử lý trong số sự cố đã tải. Bạn có thể tải thêm.</string>
     <string name="handler_not_found">Không tìm thấy sự cố nào được giao cho tên này trong số đã tải</string>
     <string name="assign_recent_title">Người xử lý gần đây</string>
     <string name="assign_recent_chip">%1$s · đang giữ %2$d</string>
@@ -240,8 +241,7 @@
     <string name="d_step_description">Tiến độ: bước %1$d trên 4</string>
     <string name="d_cta_title">Báo cáo sự cố mới</string>
     <string name="d_cta_subtitle">Chụp ảnh, mô tả và gửi trong 1 phút</string>
-    <string name="d_notif_unread">%1$d thông báo chưa đọc</string>
-    <string name="d_notif_none_unread">Không có thông báo chưa đọc</string>
+    <string name="d_notif_pending_loaded">Có %1$d báo cáo cần xác nhận trong số đã tải</string>
     <string name="d_notif_confirm_title">Chờ bạn xác nhận</string>
     <string name="d_notif_confirm_text">\"%1$s\" đã hoàn tất, vui lòng xác nhận.</string>
     <string name="d_notif_sent_title">Đã gửi thành công</string>

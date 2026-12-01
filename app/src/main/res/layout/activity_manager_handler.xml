@@ -88,6 +88,15 @@
             android:text="@string/stats_retry"
             android:visibility="gone" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_handler_more"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_s"
+            android:minHeight="48dp"
+            android:text="@string/stats_load_more"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/handler_content"
             android:layout_width="match_parent"

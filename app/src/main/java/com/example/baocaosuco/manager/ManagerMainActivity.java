@@ -184,7 +184,12 @@ public class ManagerMainActivity extends AppCompatActivity {
         // Very large text: only the selected tab keeps its label, the others are named by their
         // content description, so nothing crowds the bar outline.
         boolean large = getResources().getConfiguration().fontScale > 1.3f;
-        findViewById(item).setContentDescription(text.getText());
+        View tab = findViewById(item);
+        if (large && getResources().getConfiguration().screenWidthDp <= 360) {
+            int inset = getResources().getDimensionPixelSize(R.dimen.spacing_xs);
+            tab.setPaddingRelative(inset, tab.getPaddingTop(), inset, tab.getPaddingBottom());
+        }
+        tab.setContentDescription(text.getText());
         text.setVisibility(large && !selected ? View.GONE : View.VISIBLE);
         findViewById(dot).setVisibility(View.GONE);
     }

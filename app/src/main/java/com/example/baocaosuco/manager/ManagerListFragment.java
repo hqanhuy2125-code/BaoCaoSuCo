@@ -41,6 +41,13 @@ public class ManagerListFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle state) {
         View view = inflater.inflate(R.layout.fragment_manager_list, container, false);
+        if (getResources().getConfiguration().screenHeightDp <= 520) {
+            // The Activity already identifies the workspace. Reserve room for search results.
+            view.findViewById(R.id.tv_manager_list_heading).setVisibility(View.GONE);
+            view.setPaddingRelative(view.getPaddingStart(), 0, view.getPaddingEnd(), 0);
+            View list = view.findViewById(R.id.rv_manager_incidents);
+            list.setPaddingRelative(list.getPaddingStart(), list.getPaddingTop(), list.getPaddingEnd(), 0);
+        }
         ui = new IncidentListUi(view, true, this::reload, incident -> {
             Intent intent = new Intent(requireContext(), ManagerDetailActivity.class);
             intent.putExtra("incident_id", incident.getId());

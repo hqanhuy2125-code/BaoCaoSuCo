@@ -144,6 +144,7 @@ public class ResidentMainActivity extends AppCompatActivity {
                 new com.example.baocaosuco.integration.ui.IncidentListUi.PageLoader.Listener() {
                     @Override public void onPage(java.util.List<com.example.baocaosuco.data.incident.IncidentSnapshot> rows,
                                                  boolean hasMore, boolean loading) {
+                        if (selectedTab == TAB_PENDING) return;
                         com.google.firebase.auth.FirebaseUser user =
                                 com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
                         String uid = user == null ? null : user.getUid();
@@ -337,6 +338,7 @@ public class ResidentMainActivity extends AppCompatActivity {
     /** Very large text: only the selected tab keeps its label; the others keep their content description. */
     private void fitNavigationLabels(int tab) {
         boolean large = getResources().getConfiguration().fontScale > 1.3f;
+        boolean narrow = getResources().getConfiguration().screenWidthDp <= 360;
         int[][] items = {{R.id.nav_item_home, R.id.tv_nav_home, TAB_HOME},
                 {R.id.nav_item_tracking, R.id.tv_nav_tracking, TAB_TRACKING},
                 {R.id.nav_item_projects, R.id.tv_nav_projects, TAB_FORM},
@@ -346,6 +348,10 @@ public class ResidentMainActivity extends AppCompatActivity {
             TextView label = findViewById(item[1]);
             if (label == null) continue;
             View holder = findViewById(item[0]);
+            if (narrow && item[0] != R.id.nav_item_projects) {
+                int inset = getResources().getDimensionPixelSize(R.dimen.spacing_xs);
+                holder.setPaddingRelative(inset, holder.getPaddingTop(), inset, holder.getPaddingBottom());
+            }
             if (holder.getContentDescription() == null || holder.getContentDescription().length() == 0) {
                 holder.setContentDescription(label.getText());
             }

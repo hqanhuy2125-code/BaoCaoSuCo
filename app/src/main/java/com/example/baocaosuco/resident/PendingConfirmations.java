@@ -38,6 +38,21 @@ public final class PendingConfirmations {
         return result;
     }
 
+    static List<IncidentSnapshot> notificationRows(List<IncidentSnapshot> rows, String uid) {
+        List<IncidentSnapshot> pending = select(rows, uid);
+        if (rows == null || uid == null || uid.isEmpty()) return pending;
+        List<IncidentSnapshot> others = new ArrayList<>();
+        for (IncidentSnapshot row : rows) {
+            if (row != null && uid.equals(row.getResidentId())
+                    && row.getStatus() != IncidentStatus.COMPLETED) {
+                others.add(row);
+            }
+        }
+        others.sort((a, b) -> Long.compare(b.getUpdatedAtMillis(), a.getUpdatedAtMillis()));
+        pending.addAll(others);
+        return pending;
+    }
+
     public static int count(List<IncidentSnapshot> rows, String uid) {
         return select(rows, uid).size();
     }

@@ -11,7 +11,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.baocaosuco.R;
 import com.example.baocaosuco.integration.ui.DTag;
@@ -20,19 +19,25 @@ import com.example.baocaosuco.data.repository.FirebaseIncidentRepository;
 import com.example.baocaosuco.data.repository.IncidentRepository;
 import com.example.baocaosuco.integration.ui.IncidentListUi;
 import com.example.baocaosuco.integration.ui.IncidentUiText;
+import com.example.baocaosuco.logic.IncidentStatus;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * "Cần bạn xác nhận": the resident's own Hoàn tất incidents, longest waiting first. It only lists
  * and opens the existing {@link ResidentDetailActivity}, where Đồng ý / Chưa xong already live;
- * it adds no write path. The cards are the shared {@link IncidentAdapter} cards, unchanged.
+ * it adds no write path. Other notifications reflect the latest status of each loaded incident.
  */
 public class ResidentPendingFragment extends Fragment {
     private IncidentListUi.PageLoader pages;
-    private IncidentAdapter adapter;
+    private String pageOwner;
+    private final FirebaseAuth.AuthStateListener authListener = auth -> {
+        if (isResumed() && !samePageOwner()) restartForCurrentUser();
+    };
     private View progress;
     private View skeleton;
     private TextView status;
@@ -55,28 +60,21 @@ public class ResidentPendingFragment extends Fragment {
         list = view.findViewById(R.id.pending_list_container);
         empty = view.findViewById(R.id.pending_empty);
 
-        adapter = new IncidentAdapter(false, incident -> {
-            Intent intent = new Intent(requireContext(), ResidentDetailActivity.class);
-            intent.putExtra("incident_id", incident.getId());
-            startActivity(intent);
-        });
         pages = new IncidentListUi.PageLoader(new FirebaseIncidentRepository().residentPages(),
                 new IncidentListUi.PageLoader.Listener() {
                     @Override public void onPage(List<IncidentSnapshot> rows, boolean hasMore,
                                                  boolean loading) {
-                        showPage(rows, hasMore, loading);
+                        if (samePageOwner()) showPage(rows, hasMore, loading);
                     }
 
                     @Override public void onError(List<IncidentSnapshot> rows,
                                                   IncidentRepository.Error error) {
-                        showError(rows, error);
+                        if (samePageOwner()) showError(rows, error);
                     }
                 });
-        view.findViewById(R.id.btn_pending_refresh).setOnClickListener(v -> {
-            if (pages != null) pages.restart();
-        });
-        retry.setOnClickListener(v -> pages.restart());
-        more.setOnClickListener(v -> pages.openMoreOrStop());
+        view.findViewById(R.id.btn_pending_refresh).setOnClickListener(v -> restartForCurrentUser());
+        retry.setOnClickListener(v -> continueLoading());
+        more.setOnClickListener(v -> continueLoading());
         view.findViewById(R.id.btn_pending_go_home).setOnClickListener(v -> {
             if (getActivity() instanceof ResidentMainActivity) {
                 ((ResidentMainActivity) getActivity()).switchToHome();
@@ -90,11 +88,13 @@ public class ResidentPendingFragment extends Fragment {
     public void onResume() {
         super.onResume();
         // Back from the detail screen reloads, so a just-confirmed incident disappears.
-        pages.restart();
+        restartForCurrentUser();
+        FirebaseAuth.getInstance().addAuthStateListener(authListener);
     }
 
     @Override
     public void onPause() {
+        FirebaseAuth.getInstance().removeAuthStateListener(authListener);
         pages.clear();
         super.onPause();
     }
@@ -117,9 +117,32 @@ public class ResidentPendingFragment extends Fragment {
         status.setText(R.string.stats_loading);
     }
 
-    private String uid() {
+    private String currentUid() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         return user == null ? null : user.getUid();
+    }
+
+    private boolean samePageOwner() {
+        return Objects.equals(pageOwner, currentUid());
+    }
+
+    private void restartForCurrentUser() {
+        String uid = currentUid();
+        if (!Objects.equals(pageOwner, uid)) {
+            pageOwner = uid;
+            publishPendingCount(0);
+        }
+        if (pageOwner == null) {
+            pages.clear();
+            showError(Collections.emptyList(), IncidentRepository.Error.AUTH_REQUIRED);
+        } else {
+            pages.restart();
+        }
+    }
+
+    private void continueLoading() {
+        if (pageOwner == null || !samePageOwner()) restartForCurrentUser();
+        else pages.openMoreOrStop();
     }
 
     private void showPage(List<IncidentSnapshot> rows, boolean hasMore, boolean loading) {
@@ -129,9 +152,9 @@ public class ResidentPendingFragment extends Fragment {
         retry.setVisibility(View.GONE);
         progress.setVisibility(loading ? View.VISIBLE : View.GONE);
         more.setVisibility(!loading && hasMore ? View.VISIBLE : View.GONE);
-        status.setText(rows.isEmpty() ? "" : getString(loading ? R.string.stats_loading_more
-                : hasMore ? R.string.stats_loaded_more : R.string.stats_loaded_note, rows.size()));
-        bind(rows, loading);
+        List<IncidentSnapshot> visibleRows = PendingConfirmations.notificationRows(rows, pageOwner);
+        int pending = bind(visibleRows, !hasMore && !loading);
+        showStatus(pageStatus(hasMore, loading, false), visibleRows.size(), pending);
     }
 
     private void showError(List<IncidentSnapshot> rows, IncidentRepository.Error error) {
@@ -139,53 +162,43 @@ public class ResidentPendingFragment extends Fragment {
         progress.setVisibility(View.GONE);
         more.setVisibility(View.GONE);
         retry.setVisibility(View.VISIBLE);
-        if (rows.isEmpty()) {
-            list.removeAllViews();
-            empty.setVisibility(View.GONE);
-            status.setText("");
-            state.setText(getString(R.string.stats_error) + "\n" + IncidentUiText.error(error));
-            state.setVisibility(View.VISIBLE);
-            return;
-        }
-        state.setVisibility(View.GONE);
-        status.setText(getString(R.string.stats_loaded_partial, rows.size()));
-        bind(rows, false);
+        state.setText(getString(R.string.stats_error) + "\n" + IncidentUiText.error(error));
+        state.setVisibility(View.VISIBLE);
+        List<IncidentSnapshot> visibleRows = PendingConfirmations.notificationRows(rows, pageOwner);
+        int pending = bind(visibleRows, false);
+        if (visibleRows.isEmpty()) status.setText("");
+        else showStatus(pageStatus(true, false, true), visibleRows.size(), pending);
     }
 
-    private void bind(List<IncidentSnapshot> rows, boolean loading) {
-        String uid = uid();
-        List<IncidentSnapshot> pending = PendingConfirmations.select(rows, uid);
-        // The badge reads the same result, so the tab and the bar never disagree.
-        PendingCountStore.shared().update(uid, pending.size());
+    static int pageStatus(boolean hasMore, boolean loading, boolean partialError) {
+        if (partialError) return R.string.stats_loaded_partial;
+        if (loading) return R.string.stats_loading_more;
+        return hasMore ? R.string.stats_loaded_more : R.string.stats_loaded_note;
+    }
+
+    private void showStatus(int pageMessage, int loaded, int pending) {
+        status.setText(getString(pageMessage, loaded) + "\n"
+                + getString(R.string.d_notif_pending_loaded, pending));
+    }
+
+    private void publishPendingCount(int pending) {
+        PendingCountStore.shared().update(pageOwner, pending);
         if (getActivity() instanceof ResidentMainActivity) {
             ((ResidentMainActivity) getActivity()).refreshPendingBadge();
         }
+    }
 
-        // Notification style: what waits for the resident first (as before, longest wait first), then
-        // the status of the other incidents, newest change first. Built from the loaded incidents only.
-        List<IncidentSnapshot> others = new java.util.ArrayList<>();
-        for (IncidentSnapshot row : rows) {
-            if (row != null && uid != null && uid.equals(row.getResidentId())
-                    && !pending.contains(row)) {
-                others.add(row);
-            }
-        }
-        java.util.Collections.sort(others, (a, b) -> Long.compare(b.getUpdatedAtMillis(),
-                a.getUpdatedAtMillis()));
-        List<IncidentSnapshot> shown = new java.util.ArrayList<>(pending);
-        shown.addAll(others);
-
+    private int bind(List<IncidentSnapshot> shown, boolean exhausted) {
         list.removeAllViews();
-        empty.setVisibility(shown.isEmpty() && !loading ? View.VISIBLE : View.GONE);
-        if (!loading) {
-            status.setText(pending.isEmpty() ? getString(R.string.d_notif_none_unread)
-                    : getString(R.string.d_notif_unread, pending.size()));
-        }
+        empty.setVisibility(shown.isEmpty() && exhausted ? View.VISIBLE : View.GONE);
+        int pending = 0;
         long now = System.currentTimeMillis();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (IncidentSnapshot incident : shown) {
             View row = inflater.inflate(R.layout.item_notification, list, false);
-            bindNotification(row, incident, pending.contains(incident), now);
+            boolean needsConfirmation = incident.getStatus() == IncidentStatus.COMPLETED;
+            if (needsConfirmation) pending++;
+            bindNotification(row, incident, needsConfirmation, now);
             row.setOnClickListener(v -> {
                 Intent intent = new Intent(requireContext(), ResidentDetailActivity.class);
                 intent.putExtra("incident_id", incident.getId());
@@ -193,9 +206,11 @@ public class ResidentPendingFragment extends Fragment {
             });
             list.addView(row);
         }
+        publishPendingCount(pending);
+        return pending;
     }
 
-    private void bindNotification(View row, IncidentSnapshot incident, boolean unread, long now) {
+    private void bindNotification(View row, IncidentSnapshot incident, boolean needsConfirmation, long now) {
         String title = incident.getTitle() == null ? "" : incident.getTitle();
         String handler = incident.getAssignedTo() == null ? "" : incident.getAssignedTo().trim();
         int titleRes;
@@ -225,13 +240,13 @@ public class ResidentPendingFragment extends Fragment {
         }
         ((TextView) row.findViewById(R.id.tv_notification_title)).setText(titleRes);
         ((TextView) row.findViewById(R.id.tv_notification_text)).setText(text);
-        ((TextView) row.findViewById(R.id.tv_notification_time)).setText(unread
+        ((TextView) row.findViewById(R.id.tv_notification_time)).setText(needsConfirmation
                 ? agoText(incident, now)
                 : android.text.format.DateUtils.getRelativeTimeSpanString(incident.getUpdatedAtMillis(),
                         now, android.text.format.DateUtils.MINUTE_IN_MILLIS));
         DTag.circle((android.widget.ImageView) row.findViewById(R.id.iv_notification_icon), icon, tone);
-        row.findViewById(R.id.dot_notification_unread).setVisibility(unread ? View.VISIBLE : View.GONE);
-        if (unread) row.setBackgroundResource(R.drawable.bg_d_tile_accent);
+        row.findViewById(R.id.dot_notification_unread).setVisibility(needsConfirmation ? View.VISIBLE : View.GONE);
+        if (needsConfirmation) row.setBackgroundResource(R.drawable.bg_d_tile_accent);
     }
 
     private String agoText(IncidentSnapshot incident, long now) {

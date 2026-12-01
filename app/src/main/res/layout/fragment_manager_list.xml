@@ -11,6 +11,7 @@
     android:background="?android:attr/colorBackground">
 
     <TextView
+        android:id="@+id/tv_manager_list_heading"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/spacing_s"
