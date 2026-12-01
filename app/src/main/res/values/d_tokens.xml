@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hướng D design tokens (from tokens.json): black-and-pink poster look. Day values; see values-night. -->
+<resources>
+    <color name="d_bg">#FFD1E3</color>
+    <color name="d_surface">#FFFFFF</color>
+    <color name="d_surface_2">#FFEAF3</color>
+    <color name="d_ink">#111111</color>
+    <color name="d_muted">#4B4B52</color>
+    <color name="d_outline">#111111</color>
+    <color name="d_shadow">#111111</color>
+    <color name="d_brand">#DB2777</color>
+    <color name="d_brand_ink">#FFFFFF</color>
+    <color name="d_brand_2">#FFA8CB</color>
+    <color name="d_danger">#B3122E</color>
+    <color name="d_danger_soft">#FFD0D8</color>
+    <color name="d_warn">#7A4B00</color>
+    <color name="d_warn_soft">#FFE8A8</color>
+    <color name="d_ok">#0D6638</color>
+    <color name="d_ok_soft">#C8F2D8</color>
+    <color name="d_info">#2748B0</color>
+    <color name="d_info_soft">#D4E0FF</color>
+
+    <dimen name="d_radius_md">16dp</dimen>
+    <dimen name="d_radius_lg">22dp</dimen>
+    <dimen name="d_radius_xl">38dp</dimen>
+    <dimen name="d_radius_pill">999dp</dimen>
+    <dimen name="d_border_tag">2dp</dimen>
+    <dimen name="d_border_bold">3dp</dimen>
+    <dimen name="d_border_heavy">4dp</dimen>
+    <dimen name="d_shadow_card">4dp</dimen>
+    <dimen name="d_shadow_poster">6dp</dimen>
+    <dimen name="d_space_2">8dp</dimen>
+    <dimen name="d_space_3">12dp</dimen>
+    <dimen name="d_space_4">16dp</dimen>
+    <dimen name="d_space_5">20dp</dimen>
+
+    <dimen name="d_text_title">22sp</dimen>
+    <dimen name="d_text_card_title">16sp</dimen>
+    <dimen name="d_text_body">14sp</dimen>
+    <dimen name="d_text_meta">12sp</dimen>
+    <dimen name="d_text_tag">11sp</dimen>
+</resources>

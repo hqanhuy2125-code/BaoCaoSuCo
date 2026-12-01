@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hướng D shared styles: type scale, hard-shadow card, tile, search field, tag. -->
+<resources>
+    <!-- ===== Type scale (tokens: title 800/22, card-title 800/16, body 600/14, meta 600/12, tag 800/11) ===== -->
+    <style name="TextAppearance.D.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/be_vietnam_pro_extrabold</item>
+        <item name="android:textSize">@dimen/d_text_title</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.D.CardTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/be_vietnam_pro_extrabold</item>
+        <item name="android:textSize">@dimen/d_text_card_title</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.D.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:textSize">@dimen/d_text_body</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.D.Meta" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:textSize">@dimen/d_text_meta</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="TextAppearance.D.Tag" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/be_vietnam_pro_extrabold</item>
+        <item name="android:textSize">@dimen/d_text_tag</item>
+    </style>
+
+    <!-- ===== Surfaces ===== -->
+    <!-- Card for any LinearLayout / FrameLayout: white, 3dp outline, 22dp radius, hard black shadow.
+         The padding keeps content off the outline and out of the shadow strip (6dp at end/bottom). -->
+    <style name="Widget.D.Card" parent="">
+        <item name="android:background">@drawable/bg_d_card</item>
+        <item name="android:paddingStart">3dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingEnd">9dp</item>
+        <item name="android:paddingBottom">9dp</item>
+    </style>
+
+    <style name="Widget.D.Card.Accent">
+        <item name="android:background">@drawable/bg_d_card_accent</item>
+    </style>
+
+    <!-- Small tile (16dp radius, 4dp shadow): stat tiles, rows. -->
+    <style name="Widget.D.Tile" parent="">
+        <item name="android:background">@drawable/bg_d_tile</item>
+        <item name="android:paddingStart">3dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingEnd">7dp</item>
+        <item name="android:paddingBottom">7dp</item>
+    </style>
+
+    <!-- Search field container: put an icon and a borderless EditText inside. -->
+    <style name="Widget.D.Search" parent="Widget.D.Tile">
+        <item name="android:background">@drawable/bg_d_search</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">52dp</item>
+    </style>
+
+    <!-- ===== Status tag: used with a bg_d_tag_* drawable (or DTag in code); words always present ===== -->
+    <style name="Widget.D.Tag" parent="TextAppearance.D.Tag">
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="Widget.D.Tag.Danger">
+        <item name="android:background">@drawable/bg_d_tag_danger</item>
+        <item name="android:textColor">@color/d_danger</item>
+    </style>
+    <style name="Widget.D.Tag.Warn">
+        <item name="android:background">@drawable/bg_d_tag_warn</item>
+        <item name="android:textColor">@color/d_warn</item>
+    </style>
+    <style name="Widget.D.Tag.Ok">
+        <item name="android:background">@drawable/bg_d_tag_ok</item>
+        <item name="android:textColor">@color/d_ok</item>
+    </style>
+    <style name="Widget.D.Tag.Info">
+        <item name="android:background">@drawable/bg_d_tag_info</item>
+        <item name="android:textColor">@color/d_info</item>
+    </style>
+    <style name="Widget.D.Tag.Neutral">
+        <item name="android:background">@drawable/bg_d_tag_neutral</item>
+        <item name="android:textColor">@color/d_muted</item>
+    </style>
+</resources>

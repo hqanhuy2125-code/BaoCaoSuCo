@@ -1,25 +1,32 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.BaoCaoSuCo" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/pink_primary</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/pink_light</item>
-        <item name="colorOnPrimaryContainer">@color/pink_primary_dark</item>
+        <item name="colorPrimary">@color/d_brand</item>
+        <item name="colorOnPrimary">@color/d_brand_ink</item>
+        <item name="colorPrimaryContainer">@color/d_brand_2</item>
+        <item name="colorOnPrimaryContainer">@color/d_ink</item>
 
         <item name="colorSecondary">@color/blue_primary</item>
         <item name="colorOnSecondary">@color/white</item>
         <item name="colorSecondaryContainer">@color/blue_light</item>
         <item name="colorOnSecondaryContainer">@color/blue_dark</item>
 
-        <item name="android:colorBackground">@color/bg_light</item>
-        <item name="colorSurface">@color/surface_light</item>
-        <item name="colorOnSurface">@color/text_primary_light</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary_light</item>
+        <item name="android:colorBackground">@color/d_bg</item>
+        <item name="colorSurface">@color/d_surface</item>
+        <item name="colorOnSurface">@color/d_ink</item>
+        <item name="colorOnSurfaceVariant">@color/d_muted</item>
 
         <item name="android:statusBarColor">@color/transparent</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
 
         <item name="colorPrimaryDark">@color/primary_dark</item>
+
+        <!-- Hướng D: Be Vietnam Pro everywhere, bold outlines, pill chips -->
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="colorOutline">@color/d_outline</item>
+        <item name="colorSurfaceVariant">@color/d_surface_2</item>
+        <item name="chipStyle">@style/Widget.App.Chip</item>
     </style>
 
     <style name="Theme.BaoCaoSuCo" parent="Base.Theme.BaoCaoSuCo" />

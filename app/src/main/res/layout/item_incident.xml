@@ -1,24 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/card_incident"
+    style="@style/Widget.D.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/spacing_s"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
-    app:cardCornerRadius="@dimen/radius_l"
-    app:cardElevation="2dp"
-    app:strokeWidth="1dp"
-    app:strokeColor="@color/f7_card_stroke"
-    app:cardBackgroundColor="?attr/colorSurface">
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/spacing_m">
+        android:padding="@dimen/d_space_4">
 
         <!-- Top Badges Bar: Priority & Status & Overdue Indicator -->
         <RelativeLayout
@@ -28,67 +24,47 @@
             <!-- Priority Badge -->
             <TextView
                 android:id="@+id/tv_priority_badge"
+                style="@style/Widget.D.Tag"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
-                android:background="@drawable/bg_badge_urgent"
-                android:paddingStart="@dimen/spacing_m"
-                android:paddingTop="@dimen/spacing_xs"
-                android:paddingEnd="@dimen/spacing_m"
-                android:paddingBottom="@dimen/spacing_xs"
+                android:background="@drawable/bg_d_tag_danger"
                 android:text="Khẩn cấp"
-                android:textColor="@color/status_pending_text"
-                android:textSize="@dimen/text_caption"
-                android:textStyle="bold" />
+                android:textColor="@color/d_danger" />
 
             <!-- Overdue Badge Indicator -->
             <TextView
                 android:id="@+id/tv_overdue_badge"
+                style="@style/Widget.D.Tag"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_toEndOf="@id/tv_priority_badge"
                 android:layout_marginStart="@dimen/spacing_s"
-                android:background="@drawable/bg_badge_overdue"
-                android:paddingStart="@dimen/spacing_s"
-                android:paddingTop="@dimen/spacing_xs"
-                android:paddingEnd="@dimen/spacing_s"
-                android:paddingBottom="@dimen/spacing_xs"
+                android:background="@drawable/bg_d_tag_danger"
                 android:text="@string/filter_overdue"
-                android:textColor="@color/status_pending_text"
-                android:textSize="@dimen/text_caption"
-                android:textStyle="bold"
+                android:textColor="@color/d_danger"
                 android:visibility="gone" />
 
             <!-- Deadline pill (open incidents only): coloured, always with words -->
             <TextView
                 android:id="@+id/tv_deadline_pill"
+                style="@style/Widget.D.Tag"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_toEndOf="@id/tv_priority_badge"
                 android:layout_marginStart="@dimen/spacing_s"
-                android:paddingStart="@dimen/spacing_s"
-                android:paddingTop="@dimen/spacing_xs"
-                android:paddingEnd="@dimen/spacing_s"
-                android:paddingBottom="@dimen/spacing_xs"
-                android:textSize="@dimen/text_caption"
-                android:textStyle="bold"
                 android:visibility="gone" />
 
             <!-- Status Badge -->
             <TextView
                 android:id="@+id/tv_status_badge"
+                style="@style/Widget.D.Tag"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
-                android:background="@drawable/bg_badge_pending"
-                android:paddingStart="@dimen/spacing_m"
-                android:paddingTop="@dimen/spacing_xs"
-                android:paddingEnd="@dimen/spacing_m"
-                android:paddingBottom="@dimen/spacing_xs"
+                android:background="@drawable/bg_d_tag_info"
                 android:text="Chờ tiếp nhận"
-                android:textColor="@color/status_pending_text"
-                android:textSize="@dimen/text_caption"
-                android:textStyle="bold" />
+                android:textColor="@color/d_danger" />
         </RelativeLayout>
 
         <!-- Incident Title -->
@@ -100,9 +76,7 @@
             android:maxLines="2"
             android:ellipsize="end"
             android:text="Hỏng vòi nước bồn rửa chén"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/text_section_title"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.D.CardTitle" />
 
         <!-- Location Info -->
         <LinearLayout
@@ -127,8 +101,8 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:text="Phòng 302 - Nhà bếp"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="@dimen/text_body" />
+                android:textAppearance="@style/TextAppearance.D.Body"
+                android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
         <!-- Footer: Time & Handler -->
@@ -153,8 +127,7 @@
                 android:layout_marginStart="@dimen/spacing_xs"
                 android:maxLines="1"
                 android:text="2 giờ trước"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="@dimen/text_secondary" />
+                android:textAppearance="@style/TextAppearance.D.Meta" />
 
             <TextView
                 android:id="@+id/tv_handler"
@@ -163,13 +136,13 @@
                 android:layout_marginStart="@dimen/spacing_s"
                 android:layout_weight="1"
                 android:gravity="end"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:ellipsize="end"
                 android:text="Kỹ thuật: Anh Nam"
-                android:textColor="@color/f7_link"
-                android:textSize="@dimen/text_secondary"
+                android:textAppearance="@style/TextAppearance.D.Meta"
+                android:textColor="@color/d_info"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
-</com.google.android.material.card.MaterialCardView>
+</LinearLayout>

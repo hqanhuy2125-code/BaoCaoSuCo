@@ -11,14 +11,21 @@
         <item name="colorSecondaryContainer">#1A2A40</item>
         <item name="colorOnSecondaryContainer">@color/blue_soft</item>
 
-        <item name="android:colorBackground">@color/bg_dark</item>
-        <item name="colorSurface">@color/surface_dark</item>
-        <item name="colorOnSurface">@color/text_primary_dark</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary_dark</item>
+        <item name="android:colorBackground">@color/d_bg</item>
+        <item name="colorSurface">@color/d_surface</item>
+        <item name="colorOnSurface">@color/d_ink</item>
+        <item name="colorOnSurfaceVariant">@color/d_muted</item>
 
         <item name="android:statusBarColor">@color/transparent</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
 
         <item name="colorPrimaryDark">@color/primary_dark</item>
+
+        <!-- Hướng D: Be Vietnam Pro everywhere, bold outlines, pill chips -->
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="colorOutline">@color/d_outline</item>
+        <item name="colorSurfaceVariant">@color/d_surface_2</item>
+        <item name="chipStyle">@style/Widget.App.Chip</item>
     </style>
 </resources>

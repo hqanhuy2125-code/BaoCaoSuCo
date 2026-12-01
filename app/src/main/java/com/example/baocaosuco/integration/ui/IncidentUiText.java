@@ -34,28 +34,20 @@ public final class IncidentUiText {
 
     public static void applyStatusBadge(TextView view, IncidentStatus status) {
         switch (status) {
-            case NEW: applyBadge(view, R.color.f7_new_fg, R.color.f7_new_bg); break;
-            case ASSIGNED: applyBadge(view, R.color.f7_assigned_fg, R.color.f7_assigned_bg); break;
-            case IN_PROGRESS: applyBadge(view, R.color.f7_progress_fg, R.color.f7_progress_bg); break;
-            case COMPLETED: applyBadge(view, R.color.f7_completed_fg, R.color.f7_completed_bg); break;
-            case CLOSED: applyBadge(view, R.color.f7_closed_fg, R.color.f7_closed_bg); break;
+            case NEW:
+            case ASSIGNED: DTag.apply(view, DTag.Tone.INFO); break;
+            case IN_PROGRESS: DTag.apply(view, DTag.Tone.WARN); break;
+            case COMPLETED: DTag.apply(view, DTag.Tone.OK); break;
+            case CLOSED: DTag.apply(view, DTag.Tone.NEUTRAL); break;
         }
     }
 
     public static void applyPriorityBadge(TextView view, String priority) {
         switch (priority) {
-            case "URGENT": applyBadge(view, R.color.f7_new_fg, R.color.f7_new_bg); break;
-            case "LOW": applyBadge(view, R.color.f7_assigned_fg, R.color.f7_assigned_bg); break;
-            default: applyBadge(view, R.color.f7_progress_fg, R.color.f7_progress_bg);
+            case "URGENT": DTag.apply(view, DTag.Tone.DANGER); break;
+            case "LOW": DTag.apply(view, DTag.Tone.INFO); break;
+            default: DTag.apply(view, DTag.Tone.WARN);
         }
-    }
-
-    private static void applyBadge(TextView view, int foreground, int background) {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setCornerRadius(20 * view.getResources().getDisplayMetrics().density);
-        shape.setColor(ContextCompat.getColor(view.getContext(), background));
-        view.setBackground(shape);
-        view.setTextColor(ContextCompat.getColor(view.getContext(), foreground));
     }
 
     public static String priority(String code) {

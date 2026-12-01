@@ -44,18 +44,15 @@ public final class DeadlineUi {
     /** Text and colours of the pill; the words carry the meaning, the colour only helps. */
     public static void applyPill(TextView pill, IncidentSnapshot incident, long now) {
         Context context = pill.getContext();
-        int fg;
-        int bg;
-        switch (TrackedIncidents.urgencyOf(incident.getDueAtMillis(), now)) {
-            case OVERDUE: fg = R.color.f7_warning; bg = R.color.f7_new_bg; break;
-            case SOON: fg = R.color.f7_progress_fg; bg = R.color.f7_progress_bg; break;
-            default: fg = R.color.f7_completed_fg; bg = R.color.f7_completed_bg; break;
-        }
         pill.setText(label(context, incident, now));
-        pill.setTypeface(Typeface.DEFAULT_BOLD);
-        pill.setTextColor(ContextCompat.getColor(context, fg));
-        pill.setBackgroundResource(R.drawable.bg_tracking_pill);
-        pill.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context, bg)));
+        switch (TrackedIncidents.urgencyOf(incident.getDueAtMillis(), now)) {
+            case OVERDUE: com.example.baocaosuco.integration.ui.DTag.apply(pill,
+                    com.example.baocaosuco.integration.ui.DTag.Tone.DANGER); break;
+            case SOON: com.example.baocaosuco.integration.ui.DTag.apply(pill,
+                    com.example.baocaosuco.integration.ui.DTag.Tone.WARN); break;
+            default: com.example.baocaosuco.integration.ui.DTag.apply(pill,
+                    com.example.baocaosuco.integration.ui.DTag.Tone.OK); break;
+        }
     }
 
     public static TextView newPill(Context context, IncidentSnapshot incident, long now) {
