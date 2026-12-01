@@ -349,7 +349,10 @@ public class ResidentMainActivity extends AppCompatActivity {
             if (holder.getContentDescription() == null || holder.getContentDescription().length() == 0) {
                 holder.setContentDescription(label.getText());
             }
-            label.setVisibility(large && item[2] != tab ? View.GONE : View.VISIBLE);
+            // The raised Báo cáo button never carries a label at large text: that keeps the bar the
+            // same height on every tab (its content description still names it).
+            boolean raised = item[0] == R.id.nav_item_projects;
+            label.setVisibility(large && (raised || item[2] != tab) ? View.GONE : View.VISIBLE);
         }
     }
 
