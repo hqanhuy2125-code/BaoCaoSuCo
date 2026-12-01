@@ -34,8 +34,8 @@
         android:orientation="horizontal"
         android:paddingStart="@dimen/spacing_xs"
         android:paddingEnd="@dimen/spacing_xs"
-        android:paddingTop="@dimen/spacing_xs"
-        android:paddingBottom="@dimen/spacing_xs">
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
 
         <!-- 1. Manager Incidents Tab (Sự Cố) -->
         <LinearLayout
@@ -45,14 +45,14 @@
             android:minHeight="48dp"
             android:layout_weight="1"
             android:background="@drawable/sel_d_nav_item"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="@dimen/spacing_2xs"
-            android:paddingBottom="@dimen/spacing_2xs">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <ImageView
                 android:id="@+id/iv_nav_home"
@@ -95,14 +95,14 @@
             android:minHeight="48dp"
             android:layout_weight="1"
             android:background="@drawable/sel_d_nav_item"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="@dimen/spacing_2xs"
-            android:paddingBottom="@dimen/spacing_2xs">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <ImageView
                 android:id="@+id/iv_nav_stats"
@@ -124,7 +124,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
                 android:text="@string/nav_statistics"
-                android:textColor="@color/f7_nav" />
+                android:textColor="@color/f7_nav"
+                android:textStyle="bold" />
 
             <View
                 android:id="@+id/dot_nav_stats"
@@ -143,14 +144,14 @@
             android:minHeight="48dp"
             android:layout_weight="1"
             android:background="@drawable/sel_d_nav_item"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="@dimen/spacing_2xs"
-            android:paddingBottom="@dimen/spacing_2xs">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <ImageView
                 android:id="@+id/iv_nav_team"
@@ -172,7 +173,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
                 android:text="@string/nav_team"
-                android:textColor="@color/f7_nav" />
+                android:textColor="@color/f7_nav"
+                android:textStyle="bold" />
 
             <View
                 android:id="@+id/dot_nav_team"
@@ -191,14 +193,14 @@
             android:minHeight="48dp"
             android:layout_weight="1"
             android:background="@drawable/sel_d_nav_item"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="@dimen/spacing_2xs"
-            android:paddingBottom="@dimen/spacing_2xs">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <ImageView
                 android:id="@+id/iv_nav_profile"
@@ -220,7 +222,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
                 android:text="@string/nav_profile"
-                android:textColor="@color/f7_nav" />
+                android:textColor="@color/d_ink"
+                android:textStyle="bold" />
 
             <View
                 android:id="@+id/dot_nav_profile"

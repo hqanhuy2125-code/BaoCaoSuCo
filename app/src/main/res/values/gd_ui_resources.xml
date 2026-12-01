@@ -29,9 +29,9 @@
     <string name="assign_technician_label">Phân công kỹ thuật viên:</string>
     <string name="btn_confirm_done">Đồng ý: Đã xong hoàn toàn</string>
     <string name="btn_confirm_not_done">Chưa xong: Cần kiểm tra lại</string>
-    <string name="btn_mark_completed">HOÀN THÀNH SỰ CỐ</string>
+    <string name="btn_mark_completed">Hoàn thành sự cố</string>
     <string name="btn_retry">Thử lại</string>
-    <string name="btn_start_processing">BẮT ĐẦU XỬ LÝ</string>
+    <string name="btn_start_processing">Bắt đầu xử lý</string>
     <string name="btn_submit_incident">GỬI BÁO CÁO SỰ CỐ</string>
     <string name="create_incident_sub">Nhập chi tiết sự cố tại phòng/căn hộ của bạn</string>
     <string name="create_incident_title">Tạo Báo Cáo Sự Cố Mới</string>
