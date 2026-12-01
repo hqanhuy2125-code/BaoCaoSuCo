@@ -39,7 +39,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:maxLines="2"
+                android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.D.CardTitle" />
 
             <TextView
@@ -62,7 +62,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_xs"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="@dimen/text_caption" />
+                android:textSize="@dimen/text_caption"
+                android:includeFontPadding="false"
+                android:lineSpacingMultiplier="0.9"
+                android:maxLines="2"
+                android:ellipsize="end" />
         </LinearLayout>
 
         <TextView

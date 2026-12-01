@@ -327,10 +327,30 @@ public class ResidentMainActivity extends AppCompatActivity {
         findViewById(R.id.dot_nav_home).setVisibility(View.GONE);
         findViewById(R.id.dot_nav_projects).setVisibility(View.GONE);
         findViewById(R.id.dot_nav_pending).setVisibility(View.GONE);
+        fitNavigationLabels(tab);
         findViewById(R.id.btn_header_back).setVisibility(home ? View.GONE : View.VISIBLE);
         ((TextView) findViewById(R.id.title_text)).setText(home ? R.string.header_title_home
                 : form ? R.string.header_title_form : pending ? R.string.header_title_pending
                 : R.string.header_title_tracking);
+    }
+
+    /** Very large text: only the selected tab keeps its label; the others keep their content description. */
+    private void fitNavigationLabels(int tab) {
+        boolean large = getResources().getConfiguration().fontScale > 1.3f;
+        int[][] items = {{R.id.nav_item_home, R.id.tv_nav_home, TAB_HOME},
+                {R.id.nav_item_tracking, R.id.tv_nav_tracking, TAB_TRACKING},
+                {R.id.nav_item_projects, R.id.tv_nav_projects, TAB_FORM},
+                {R.id.nav_item_pending, R.id.tv_nav_pending, TAB_PENDING},
+                {R.id.nav_item_profile, R.id.tv_nav_profile, -1}};
+        for (int[] item : items) {
+            TextView label = findViewById(item[1]);
+            if (label == null) continue;
+            View holder = findViewById(item[0]);
+            if (holder.getContentDescription() == null || holder.getContentDescription().length() == 0) {
+                holder.setContentDescription(label.getText());
+            }
+            label.setVisibility(large && item[2] != tab ? View.GONE : View.VISIBLE);
+        }
     }
 
     IncidentPhotoUiBridge photoBridge() { return photoBridge; }

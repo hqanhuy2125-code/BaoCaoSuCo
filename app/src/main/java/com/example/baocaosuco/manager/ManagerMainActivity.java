@@ -94,6 +94,12 @@ public class ManagerMainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ManagerProfileActivity.class));
             }
         });
+        if (getResources().getConfiguration().fontScale > 1.3f) {
+            // The Tài khoản tab opens its own screen and is never "selected" here: icon only.
+            View profileLabel = findViewById(R.id.tv_nav_profile);
+            if (profileLabel != null) profileLabel.setVisibility(View.GONE);
+            findViewById(R.id.nav_item_profile).setContentDescription(getString(R.string.nav_profile));
+        }
         if (savedInstanceState == null) switchToHome();
         else styleTabs(savedInstanceState.getInt("manager_tab", TAB_LIST));
     }
@@ -173,7 +179,13 @@ public class ManagerMainActivity extends AppCompatActivity {
         // Selected tab: white on the brand pill; the others: ink on the bar. The pill replaces the dot.
         int color = ContextCompat.getColor(this, selected ? R.color.d_brand_ink : R.color.d_ink);
         ((ImageView) findViewById(icon)).setColorFilter(color);
-        ((TextView) findViewById(label)).setTextColor(color);
+        TextView text = (TextView) findViewById(label);
+        text.setTextColor(color);
+        // Very large text: only the selected tab keeps its label, the others are named by their
+        // content description, so nothing crowds the bar outline.
+        boolean large = getResources().getConfiguration().fontScale > 1.3f;
+        findViewById(item).setContentDescription(text.getText());
+        text.setVisibility(large && !selected ? View.GONE : View.VISIBLE);
         findViewById(dot).setVisibility(View.GONE);
     }
 
