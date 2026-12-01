@@ -83,6 +83,56 @@ public class ManagerDetailActivity extends AppCompatActivity implements ManagerI
         return !busy && !needsReload && currentIncident != null;
     }
 
+    /**
+     * Adds a "Người xử lý gần đây" row of chips (at most six, with the number of incidents each
+     * name holds) under the name field. Tapping a chip only fills the field; "Giao việc" still
+     * runs the unchanged assign path. With no suggestions the dialog is exactly as before.
+     */
+    private View withRecentHandlers(FrameLayout field, EditText input) {
+        com.google.firebase.auth.FirebaseUser user =
+                com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        List<HandlerSuggestionStore.Suggestion> recent = HandlerSuggestionStore.shared()
+                .suggestionsFor(user == null ? null : user.getUid());
+        if (recent.isEmpty()) return field;
+        float density = getResources().getDisplayMetrics().density;
+        int inset = Math.round(24 * density);
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.addView(field);
+
+        TextView title = new TextView(this);
+        title.setText(R.string.assign_recent_title);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        TypedValue color = new TypedValue();
+        getTheme().resolveAttribute(com.google.android.material.R.attr.colorOnSurfaceVariant, color, true);
+        title.setTextColor(color.data);
+        title.setPaddingRelative(inset, Math.round(12 * density), inset, 0);
+        box.addView(title);
+
+        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        scroll.setPaddingRelative(inset, 0, inset, 0);
+        scroll.setClipToPadding(false);
+        android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+        row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        for (HandlerSuggestionStore.Suggestion suggestion : recent) {
+            com.google.android.material.chip.Chip chip = new com.google.android.material.chip.Chip(this);
+            chip.setText(getString(R.string.assign_recent_chip, suggestion.name, suggestion.holding));
+            chip.setSingleLine(true);
+            chip.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            chip.setMaxWidth(Math.round(260 * density));
+            chip.setOnClickListener(v -> {
+                input.setText(suggestion.name);
+                input.setSelection(input.length());
+                input.setError(null);
+            });
+            row.addView(chip);
+        }
+        scroll.addView(row);
+        box.addView(scroll);
+        return box;
+    }
+
     private void showAssignment(IncidentSnapshot observed) {
         EditText input = new EditText(this);
         input.setHint("Tên người xử lý");
@@ -98,7 +148,7 @@ public class ManagerDetailActivity extends AppCompatActivity implements ManagerI
         field.addView(input, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
         AlertDialog dialog = new MaterialAlertDialogBuilder(this).setTitle("Phân công")
-                .setView(field).setNegativeButton("Hủy", null)
+                .setView(withRecentHandlers(field, input)).setNegativeButton("Hủy", null)
                 .setPositiveButton("Giao việc", null).create();
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(v -> {
@@ -164,7 +214,17 @@ public class ManagerDetailActivity extends AppCompatActivity implements ManagerI
         IncidentUiText.applyStatusBadge(tvStatus, selected.getStatus());
         IncidentUiText.applyPriorityBadge(tvPriority, selected.getPriority());
         tvDesc.setText(selected.getDescription());
-        tvResident.setText("Mã sự cố: " + selected.getId());
+        String fullId = selected.getId();
+        tvResident.setText("Mã sự cố: #" + (fullId.length() > 8 ? fullId.substring(0, 8) : fullId));
+        tvResident.setOnLongClickListener(v -> {
+            android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
+                    getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+            if (clipboard == null) return false;
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Mã sự cố", fullId));
+            android.widget.Toast.makeText(this, R.string.incident_code_copied,
+                    android.widget.Toast.LENGTH_SHORT).show();
+            return true;
+        });
         tvCreatedAt.setText("Thời gian gửi: " + IncidentUiText.time(selected.getCreatedAtMillis()));
         TextView deadline = findViewById(R.id.tv_mgr_detail_deadline);
         deadline.setText("Hạn xử lý: " + IncidentUiText.time(selected.getDueAtMillis()));
@@ -180,6 +240,8 @@ public class ManagerDetailActivity extends AppCompatActivity implements ManagerI
         btnAssign.setVisibility(status == IncidentStatus.NEW ? View.VISIBLE : View.GONE);
         btnStartProcessing.setVisibility(status == IncidentStatus.ASSIGNED ? View.VISIBLE : View.GONE);
         btnComplete.setVisibility(status == IncidentStatus.IN_PROGRESS ? View.VISIBLE : View.GONE);
+        // Only one action is ever shown, so the divider between actions is not needed.
+        findViewById(R.id.divider_mgr_actions).setVisibility(View.GONE);
         findViewById(R.id.card_manager_actions).setVisibility(
                 status == IncidentStatus.COMPLETED || status == IncidentStatus.CLOSED ? View.GONE : View.VISIBLE);
         setActionsEnabled(canAct());

@@ -11,28 +11,71 @@
         android:orientation="vertical"
         android:paddingStart="@dimen/spacing_l"
         android:paddingTop="@dimen/spacing_m"
-        android:paddingEnd="@dimen/spacing_l"
+        android:paddingEnd="10dp"
         android:paddingBottom="@dimen/spacing_s">
+
+        <!-- Primary action: the same report form as the centre tab -->
+        <LinearLayout
+            android:id="@+id/card_home_cta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_m"
+            android:background="@drawable/bg_d_cta"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="22dp"
+            android:paddingBottom="22dp">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_d_cta_icon"
+                android:importantForAccessibility="no"
+                android:padding="14dp"
+                android:src="@drawable/ic_camera"
+                app:tint="@color/d_brand" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/d_cta_title"
+                    android:textColor="@color/d_brand_ink"
+                    android:textSize="18sp"
+                    android:fontFamily="@font/be_vietnam_pro_extrabold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/d_cta_subtitle"
+                    android:textColor="@color/d_brand_ink"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_s"
             android:text="Báo cáo của tôi"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/text_section_title"
-            android:textStyle="bold"
+            android:textAppearance="@style/TextAppearance.D.CardTitle"
             android:accessibilityHeading="true" />
 
         <!-- Search Bar -->
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout
+            style="@style/Widget.D.Search"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardCornerRadius="@dimen/radius_m"
-            app:cardElevation="2dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="?attr/colorOnSurface"
-            app:cardBackgroundColor="?attr/colorSurface">
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -64,13 +107,16 @@
                     android:textColorHint="?attr/colorOnSurfaceVariant"
                     android:textSize="@dimen/text_body" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
         <!-- Status Filter Chips -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_m"
+            android:fadingEdge="horizontal"
+            android:fadingEdgeLength="32dp"
+            android:requiresFadingEdge="horizontal"
             android:scrollbars="none">
 
             <com.google.android.material.chip.ChipGroup
@@ -81,7 +127,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_all"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/Widget.App.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
@@ -89,24 +135,24 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_pending"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/Widget.App.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/filter_pending" />
+                    android:text="@string/resident_filter_new" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_processing"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/Widget.App.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/filter_processing" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_completed"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/Widget.App.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/filter_completed" />
+                    android:text="@string/resident_filter_done" />
 
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
@@ -128,17 +174,17 @@
             <!-- Loading State -->
             <LinearLayout
                 android:id="@+id/layout_loading"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
+                android:layout_gravity="top"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <ProgressBar
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:indeterminateTint="@color/pink_primary" />
+                <com.example.baocaosuco.integration.ui.SkeletonView
+                android:id="@+id/skeleton_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -165,11 +211,12 @@
                     android:padding="8dp"
                     >
                     <ImageView
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:src="@drawable/ic_empty_state"
+                        android:layout_width="96dp"
+                        android:layout_height="96dp"
+                        android:src="@drawable/ill_empty_home"
                         android:contentDescription="@string/empty_incidents" />
                     <TextView
+                        android:id="@+id/tv_empty_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -179,6 +226,7 @@
                         android:textStyle="bold"
                         android:textAlignment="center" />
                     <TextView
+                        android:id="@+id/tv_empty_sub"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_xs"
@@ -190,8 +238,9 @@
                         android:id="@+id/btn_empty_create"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:backgroundTint="@color/f7_action_pink"
+                        android:layout_marginTop="@dimen/spacing_m"
+                        android:minHeight="48dp"
+                        android:backgroundTint="@color/f7_button_primary"
                         app:iconTint="@color/white"
                         android:text="@string/nav_create"
                         android:textColor="@color/white"

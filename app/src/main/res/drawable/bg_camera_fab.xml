@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Hướng D report button: brand circle, 3dp outline. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="#40FFFFFF">
     <item>
         <shape android:shape="oval">
-            <solid android:color="@color/pink_primary" />
+            <solid android:color="@color/d_brand" />
+            <stroke
+                android:width="@dimen/d_border_bold"
+                android:color="@color/d_outline" />
             <size
                 android:width="48dp"
                 android:height="48dp" />

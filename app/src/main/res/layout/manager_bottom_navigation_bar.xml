@@ -15,6 +15,7 @@
     <!-- Horizontal Separator Line directly above Bottom Navigation Bar -->
     <View
         android:id="@+id/nav_divider_line"
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="1.5dp"
         android:layout_marginBottom="8dp"
@@ -28,13 +29,13 @@
         android:layout_height="wrap_content"
         android:minHeight="@dimen/nav_bar_height"
         android:background="@drawable/bg_floating_nav_bar"
-        android:elevation="10dp"
+        android:elevation="0dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/spacing_xs"
         android:paddingEnd="@dimen/spacing_xs"
-        android:paddingTop="@dimen/spacing_xs"
-        android:paddingBottom="@dimen/spacing_xs">
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
 
         <!-- 1. Manager Incidents Tab (Sự Cố) -->
         <LinearLayout
@@ -43,13 +44,15 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/sel_d_nav_item"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="@dimen/spacing_2xs"
-            android:paddingBottom="@dimen/spacing_2xs">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <ImageView
                 android:id="@+id/iv_nav_home"
@@ -60,14 +63,18 @@
                 android:contentDescription="@string/nav_incidents" />
 
             <TextView
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/tv_nav_home"
                 android:gravity="center"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
                 android:text="@string/nav_incidents"
                 android:textColor="@color/f7_nav_active"
-                android:textSize="@dimen/text_nav_label"
                 android:textStyle="bold" />
 
             <!-- Active Dot Indicator -->
@@ -80,41 +87,97 @@
                 android:visibility="visible" />
         </LinearLayout>
 
-        <!-- 4. Manager Overdue Incidents Tab (Quá Hạn) -->
+        <!-- Manager Statistics Tab (Thống kê) -->
         <LinearLayout
-            android:id="@+id/nav_item_saved"
+            android:id="@+id/nav_item_stats"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:minHeight="48dp"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/sel_d_nav_item"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="@dimen/spacing_2xs"
-            android:paddingBottom="@dimen/spacing_2xs">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <ImageView
-                android:id="@+id/iv_nav_saved"
+                android:id="@+id/iv_nav_stats"
                 android:layout_width="@dimen/icon_size_m"
                 android:layout_height="@dimen/icon_size_m"
-                android:src="@drawable/ic_nav_saved"
+                android:src="@drawable/ic_nav_stats"
                 app:tint="@color/f7_nav"
-                android:contentDescription="@string/nav_overdue" />
+                android:contentDescription="@string/nav_statistics" />
 
             <TextView
-                android:id="@+id/tv_nav_saved"
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:id="@+id/tv_nav_stats"
                 android:gravity="center"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
-                android:text="@string/nav_overdue"
+                android:text="@string/nav_statistics"
                 android:textColor="@color/f7_nav"
-                android:textSize="@dimen/text_nav_label" />
+                android:textStyle="bold" />
 
             <View
-                android:id="@+id/dot_nav_saved"
+                android:id="@+id/dot_nav_stats"
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/bg_active_dot"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Manager Handler Team Tab (Đội xử lý) -->
+        <LinearLayout
+            android:id="@+id/nav_item_team"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/sel_d_nav_item"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
+
+            <ImageView
+                android:id="@+id/iv_nav_team"
+                android:layout_width="@dimen/icon_size_m"
+                android:layout_height="@dimen/icon_size_m"
+                android:src="@drawable/ic_nav_team"
+                app:tint="@color/f7_nav"
+                android:contentDescription="@string/nav_team" />
+
+            <TextView
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:id="@+id/tv_nav_team"
+                android:gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_2xs"
+                android:text="@string/nav_team"
+                android:textColor="@color/f7_nav"
+                android:textStyle="bold" />
+
+            <View
+                android:id="@+id/dot_nav_team"
                 android:layout_width="5dp"
                 android:layout_height="5dp"
                 android:layout_marginTop="3dp"
@@ -129,13 +192,15 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/sel_d_nav_item"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="@dimen/spacing_2xs"
-            android:paddingBottom="@dimen/spacing_2xs">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <ImageView
                 android:id="@+id/iv_nav_profile"
@@ -146,14 +211,19 @@
                 android:contentDescription="@string/nav_profile" />
 
             <TextView
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/tv_nav_profile"
                 android:gravity="center"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
                 android:text="@string/nav_profile"
-                android:textColor="@color/f7_nav"
-                android:textSize="@dimen/text_nav_label" />
+                android:textColor="@color/d_ink"
+                android:textStyle="bold" />
 
             <View
                 android:id="@+id/dot_nav_profile"

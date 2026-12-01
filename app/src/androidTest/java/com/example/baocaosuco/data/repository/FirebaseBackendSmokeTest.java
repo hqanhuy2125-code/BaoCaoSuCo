@@ -20,8 +20,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.baocaosuco.R;
 import com.example.baocaosuco.auth.AuthRepository;
@@ -33,12 +31,15 @@ import com.example.baocaosuco.data.incident.IncidentSnapshot;
 import com.example.baocaosuco.data.incident.NewIncidentInput;
 import com.example.baocaosuco.data.model.User;
 import com.example.baocaosuco.manager.ManagerMainActivity;
+import com.example.baocaosuco.manager.ManagerProfileActivity;
 import com.example.baocaosuco.resident.ResidentMainActivity;
+import com.example.baocaosuco.resident.ResidentProfileActivity;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
@@ -76,6 +77,10 @@ import java.util.function.Predicate;
 
 import static org.junit.Assert.*;
 import static org.junit.Assume.assumeTrue;
+import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
+import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
 /** A06/A07: opt-in Android SDK tests. Never provisions a Manager or deletes data. */
 @RunWith(AndroidJUnit4.class)
@@ -141,12 +146,9 @@ public class FirebaseBackendSmokeTest {
                 return true;
             });
             awaitUi(ResidentMainActivity.class, resident -> !isVisible(resident, R.id.btn_submit_incident)
-                    && resident.findViewById(R.id.nav_item_home).isSelected()
-                    && tap(resident, R.id.nav_item_profile));
-            awaitUi(ResidentMainActivity.class, resident -> ownProfile(resident, email,
-                    R.string.account_profile_resident));
-            screenshot("resident-profile");
-            awaitUi(ResidentMainActivity.class, FirebaseBackendSmokeTest::closeProfile);
+                    && resident.findViewById(R.id.nav_item_home).isSelected());
+            checkProfileNavigation(auth, ResidentMainActivity.class, ResidentProfileActivity.class,
+                    email, R.string.account_profile_resident);
             assertNotNull(auth.getCurrentUser());
             assertTrue(auth.getCurrentUser().isEmailVerified());
         } finally {
@@ -163,19 +165,18 @@ public class FirebaseBackendSmokeTest {
                 ((TextView) login.findViewById(R.id.et_password)).setText(required("managerPassword"));
                 return tap(login, R.id.btn_action);
             });
-            awaitUi(ManagerMainActivity.class, manager -> tap(manager, R.id.nav_item_saved)
-                    && manager.findViewById(R.id.nav_item_saved).isSelected());
+            awaitUi(ManagerMainActivity.class, manager -> {
+                com.google.android.material.chip.Chip overdue = manager.findViewById(R.id.chip_mgr_overdue);
+                if (overdue == null || !overdue.isShown() || !overdue.isEnabled()) return false;
+                // A checkable Chip can toggle without a View.OnClickListener.
+                if (!overdue.isChecked()) overdue.performClick();
+                return overdue.isChecked();
+            });
             awaitUi(ManagerMainActivity.class, manager -> tap(manager, R.id.nav_item_home)
                     && manager.findViewById(R.id.nav_item_home).isSelected()
-                    && !manager.findViewById(R.id.nav_item_saved).isSelected());
-            awaitUi(ManagerMainActivity.class, manager -> {
-                if (profile(manager) != null) return true;
-                tap(manager, R.id.nav_item_profile);
-                return profile(manager) != null;
-            });
-            awaitUi(ManagerMainActivity.class, manager -> ownProfile(manager, email, R.string.account_profile_manager));
-            screenshot("manager-profile");
-            awaitUi(ManagerMainActivity.class, FirebaseBackendSmokeTest::closeProfile);
+                    && !((com.google.android.material.chip.Chip) manager.findViewById(R.id.chip_mgr_overdue)).isChecked());
+            checkProfileNavigation(auth, ManagerMainActivity.class, ManagerProfileActivity.class,
+                    email, R.string.account_profile_manager);
         } finally {
             auth.signOut();
         }
@@ -232,23 +233,29 @@ public class FirebaseBackendSmokeTest {
         return enabled(screen, id) && screen.findViewById(id).performClick();
     }
 
-    private static AlertDialog profile(Activity activity) {
-        androidx.fragment.app.Fragment dialog = ((AppCompatActivity) activity).getSupportFragmentManager()
-                .findFragmentByTag("own-account-profile");
-        return dialog instanceof ResidentMainActivity.AccountProfileDialog
-                ? (AlertDialog) ((ResidentMainActivity.AccountProfileDialog) dialog).getDialog() : null;
-    }
-
-    private static boolean ownProfile(Activity activity, String email, int role) {
-        AlertDialog dialog = profile(activity);
-        TextView message = dialog == null ? null : dialog.findViewById(android.R.id.message);
-        return message != null && message.getText().toString().contains(email)
-                && message.getText().toString().contains(activity.getString(role));
-    }
-
-    private static boolean closeProfile(Activity activity) {
-        AlertDialog dialog = profile(activity);
-        return dialog != null && dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+    private static void checkProfileNavigation(FirebaseAuth auth, Class<? extends Activity> shell,
+                                               Class<? extends Activity> profile, String email, int role) {
+        FirebaseUser before = auth.getCurrentUser();
+        assertNotNull("Expected an authenticated fixture before opening the profile", before);
+        AtomicReference<Activity> original = new AtomicReference<>();
+        awaitUi(shell, activity -> {
+            TextView shellEmail = activity.findViewById(R.id.tv_header_resident_email);
+            if (!email.contentEquals(shellEmail.getText())) return false;
+            original.set(activity);
+            return tap(activity, R.id.nav_item_profile);
+        });
+        awaitUi(profile, activity -> {
+            TextView actualEmail = activity.findViewById(R.id.acc_email);
+            TextView actualRole = activity.findViewById(R.id.acc_role);
+            return actualEmail.isShown() && actualRole.isShown()
+                    && email.contentEquals(actualEmail.getText())
+                    && activity.getString(role).contentEquals(actualRole.getText());
+        });
+        awaitUi(profile, activity -> tap(activity, R.id.btn_acc_back));
+        awaitUi(shell, activity -> activity == original.get());
+        FirebaseUser after = auth.getCurrentUser();
+        assertNotNull("Profile Back must keep the authenticated fixture", after);
+        assertTrue("Profile Back changed the authenticated UID", before.getUid().equals(after.getUid()));
     }
 
     private void screenshot(String name) throws Exception {
@@ -465,6 +472,16 @@ public class FirebaseBackendSmokeTest {
                         cb -> new FirebaseIncidentRepository().resident().historyMine(incident.getId(), cb)).size());
                 android.util.Log.i("PhotoRepairQA", source + " saved local incident=" + incident.getId()
                         + " pendingBytes=" + pending.length());
+                awaitUi(ResidentMainActivity.class, page -> {
+                    View discard = findVisibleLabel(page.getWindow().getDecorView(), "Bỏ ảnh chờ gửi");
+                    return discard != null && discard.performClick();
+                });
+                onView(withText("Bỏ ảnh")).inRoot(isDialog()).perform(click());
+                awaitUi(ResidentMainActivity.class, page -> !pending.isFile()
+                        && isVisible(page, R.id.et_search));
+                IncidentSnapshot kept = repoCall(cb ->
+                        new FirebaseIncidentRepository().resident().getMine(incident.getId(), cb));
+                assertEquals(incident.getId(), kept.getId());
             }
         } finally {
             auth.signOut();
@@ -474,6 +491,19 @@ public class FirebaseBackendSmokeTest {
 
     private static boolean auditBaseline() {
         return "yes".equals(InstrumentationRegistry.getArguments().getString("photoAuditBaseline"));
+    }
+
+    private static View findVisibleLabel(View view, String label) {
+        if (!view.isShown()) return null;
+        if (view instanceof TextView && label.contentEquals(((TextView) view).getText())) return view;
+        if (view instanceof ViewGroup) {
+            ViewGroup parent = (ViewGroup) view;
+            for (int i = 0; i < parent.getChildCount(); i++) {
+                View match = findVisibleLabel(parent.getChildAt(i), label);
+                if (match != null) return match;
+            }
+        }
+        return null;
     }
 
     private Uri insertSyntheticGalleryPhoto() throws Exception {

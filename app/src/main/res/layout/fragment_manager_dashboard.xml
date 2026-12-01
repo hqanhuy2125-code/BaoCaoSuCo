@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -12,266 +13,494 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Thống Kê Tổng Quan Sự Cố"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/text_screen_title"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <!-- Stats Grid Container -->
-        <GridLayout
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/btn_stats_refresh"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/stats_refresh"
+                android:src="@drawable/ic_refresh"
+                app:tint="?attr/colorOnSurface" />
+        </LinearLayout>
+
+        <!-- "Trong N sự cố đã tải" + update time -->
+        <TextView
+            android:id="@+id/tv_stats_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_s"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="@dimen/text_body" />
+
+        <TextView
+            android:id="@+id/tv_system_health_msg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="@dimen/text_secondary" />
+
+        <ProgressBar
+            android:id="@+id/stats_progress"
+            style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_m"
-            android:columnCount="2"
-            android:rowCount="3">
+            android:indeterminate="true"
+            android:visibility="gone" />
 
-            <!-- Total Card -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_stat_total"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:layout_margin="6dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardCornerRadius="@dimen/radius_m"
-                app:cardElevation="3dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="?attr/colorOnSurface"
-                app:cardBackgroundColor="?attr/colorSurface">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_l">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Tổng số sự cố"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="@dimen/text_secondary" />
-
-                    <TextView
-                        android:id="@+id/tv_stat_total"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_xs"
-                        android:text="0"
-                        android:textColor="@color/pink_primary"
-                        android:textSize="28sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Pending Card (Red) -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_stat_pending"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:layout_margin="6dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardCornerRadius="@dimen/radius_m"
-                app:cardElevation="3dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="?attr/colorOnSurface"
-                app:cardBackgroundColor="?attr/colorSurface">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_l">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Chờ tiếp nhận"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="@dimen/text_secondary" />
-
-                    <TextView
-                        android:id="@+id/tv_stat_pending"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_xs"
-                        android:text="0"
-                        android:textColor="@color/status_pending"
-                        android:textSize="28sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Processing Card (Yellow/Amber) -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_stat_processing"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:layout_margin="6dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardCornerRadius="@dimen/radius_m"
-                app:cardElevation="3dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="?attr/colorOnSurface"
-                app:cardBackgroundColor="?attr/colorSurface">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_l">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Đang xử lý"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="@dimen/text_secondary" />
-
-                    <TextView
-                        android:id="@+id/tv_stat_processing"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_xs"
-                        android:text="0"
-                        android:textColor="@color/status_processing_text"
-                        android:textSize="28sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Overdue Card (Red) -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_stat_overdue"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:layout_margin="6dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardCornerRadius="@dimen/radius_m"
-                app:cardElevation="3dp"
-                app:strokeWidth="1.5dp"
-                app:strokeColor="@color/status_pending"
-                app:cardBackgroundColor="?attr/colorSurface">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_l">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Quá hạn (>24h)"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="@dimen/text_secondary" />
-
-                    <TextView
-                        android:id="@+id/tv_stat_overdue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_xs"
-                        android:text="0"
-                        android:textColor="@color/status_pending"
-                        android:textSize="28sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Completed Card (Green) -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_stat_completed"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:layout_margin="6dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardCornerRadius="@dimen/radius_m"
-                app:cardElevation="3dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="?attr/colorOnSurface"
-                app:cardBackgroundColor="?attr/colorSurface">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_l">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Đã hoàn thành"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="@dimen/text_secondary" />
-
-                    <TextView
-                        android:id="@+id/tv_stat_completed"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_xs"
-                        android:text="0"
-                        android:textColor="@color/status_completed"
-                        android:textSize="28sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-        </GridLayout>
-
-        <!-- System Status Banner Card -->
-        <com.google.android.material.card.MaterialCardView
+        <TextView
+            android:id="@+id/tv_stats_state"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_l"
-            app:cardCornerRadius="@dimen/radius_l"
-            app:cardElevation="4dp"
-            app:strokeWidth="1.5dp"
-            app:strokeColor="@color/pink_primary"
-            app:cardBackgroundColor="?attr/colorSurface">
+            android:gravity="center"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="@dimen/text_section_title"
+            android:visibility="gone" />
 
-            <LinearLayout
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_stats_retry"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_s"
+            android:minHeight="48dp"
+            android:text="@string/stats_retry"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_stats_more"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_s"
+            android:minHeight="48dp"
+            android:text="@string/stats_load_more"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/stats_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <GridLayout
+                android:id="@+id/stats_grid"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_xl">
+                android:layout_marginTop="@dimen/spacing_m"
+                android:columnCount="2"
+                android:rowCount="3">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <FrameLayout
+                    style="@style/Widget.D.Tile"
+                    android:id="@+id/card_stat_total"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Trạng Thái Hệ Thống Tòa Nhà"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="@dimen/text_section_title"
-                    android:textStyle="bold" />
+                    android:layout_columnWeight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_margin="6dp">
 
-                <TextView
-                    android:id="@+id/tv_system_health_msg"
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/stats_total_label"
+                            android:textColor="@color/d_ink"
+                            android:textSize="@dimen/text_secondary" />
+
+                        <TextView
+                            android:id="@+id/tv_stat_total"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xs"
+                            android:text="0"
+                            android:textColor="@color/d_ink"
+                            android:textSize="30sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <FrameLayout
+                    style="@style/Widget.D.Tile"
+                    android:id="@+id/card_stat_pending"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_margin="6dp"
+                    android:background="@drawable/bg_d_tile_warn">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/stats_pending_label"
+                            android:textColor="@color/d_warn"
+                            android:textSize="@dimen/text_secondary" />
+
+                        <TextView
+                            android:id="@+id/tv_stat_pending"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xs"
+                            android:text="0"
+                            android:textColor="@color/d_warn"
+                            android:textSize="30sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <FrameLayout
+                    style="@style/Widget.D.Tile"
+                    android:id="@+id/card_stat_processing"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_margin="6dp"
+                    android:background="@drawable/bg_d_tile_info">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/stats_processing_label"
+                            android:textColor="@color/d_info"
+                            android:textSize="@dimen/text_secondary" />
+
+                        <TextView
+                            android:id="@+id/tv_stat_processing"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xs"
+                            android:text="0"
+                            android:textColor="@color/d_info"
+                            android:textSize="30sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <FrameLayout
+                    style="@style/Widget.D.Tile"
+                    android:id="@+id/card_stat_overdue"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_margin="6dp"
+                    android:background="@drawable/bg_d_tile_danger">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/stats_overdue_label"
+                            android:textColor="@color/d_danger"
+                            android:textSize="@dimen/text_secondary" />
+
+                        <TextView
+                            android:id="@+id/tv_stat_overdue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xs"
+                            android:text="0"
+                            android:textColor="@color/d_danger"
+                            android:textSize="30sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <FrameLayout
+                    style="@style/Widget.D.Tile"
+                    android:id="@+id/card_stat_completed"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnSpan="2"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_margin="6dp"
+                    android:background="@drawable/bg_d_tile_ok">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/stats_completed_label"
+                            android:textColor="@color/d_ok"
+                            android:textSize="@dimen/text_secondary" />
+
+                        <TextView
+                            android:id="@+id/tv_stat_completed"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xs"
+                            android:text="0"
+                            android:textColor="@color/d_ok"
+                            android:textSize="30sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </FrameLayout>
+            </GridLayout>
+
+            <!-- Status distribution (label + count + percent, never color only) -->
+            <FrameLayout
+                style="@style/Widget.D.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_l">
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_s"
-                    android:text="Hệ thống đang hoạt động ổn định. Đã xử lý 85% sự cố trong vòng 24h."
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="@dimen/text_body"
-                    android:lineSpacingExtra="2dp" />
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_l">
 
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stats_section_status"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="@dimen/text_section_title"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/stats_status_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_s"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <FrameLayout
+                style="@style/Widget.D.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_m">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_l">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stats_section_priority"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="@dimen/text_section_title"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/stats_priority_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_s"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Five most overdue incidents -->
+            <FrameLayout
+                style="@style/Widget.D.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_m">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_l">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stats_section_overdue_top"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="@dimen/text_section_title"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/stats_overdue_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_s"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/tv_stats_overdue_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_s"
+                        android:text="@string/stats_overdue_none"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/text_body"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Seven-day chart -->
+            <FrameLayout
+                style="@style/Widget.D.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_m">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_l">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stats_section_week"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="@dimen/text_section_title"
+                        android:textStyle="bold" />
+
+                    <com.example.baocaosuco.integration.ui.BarChartView
+                        android:id="@+id/stats_chart_week"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_s" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Workload by free-text assignee -->
+            <FrameLayout
+                style="@style/Widget.D.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_m">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_l">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stats_section_workload"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="@dimen/text_section_title"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:text="@string/stats_workload_note"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/text_caption" />
+
+                    <LinearLayout
+                        android:id="@+id/stats_workload_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_s"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/tv_stats_workload_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_s"
+                        android:text="@string/stats_workload_none"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/text_body"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Average age of open incidents + conventions -->
+            <FrameLayout
+                style="@style/Widget.D.Card"
+                android:id="@+id/card_stats_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_m">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_l">
+
+                    <TextView
+                        android:id="@+id/tv_stats_avg_age"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="@dimen/text_body"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_stats_convention"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_s"
+                        android:text="@string/stats_convention"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/text_secondary"
+                        android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>
+

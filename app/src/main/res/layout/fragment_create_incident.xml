@@ -17,14 +17,10 @@
         android:padding="16dp">
 
         <!-- INCIDENT REPORT FORM CARD -->
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout
+            style="@style/Widget.D.Card"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="3dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="?attr/colorOnSurface"
-            app:cardBackgroundColor="?attr/colorSurface">
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -35,18 +31,20 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/create_incident_title"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="@dimen/spacing_m"
                     android:text="@string/create_incident_sub"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tv_photo_section"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_s"
+                    android:text="@string/form_photo_section"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
                 <!-- Captured Photo Preview Attachment Container -->
                 <com.google.android.material.card.MaterialCardView
@@ -57,7 +55,7 @@
                     android:visibility="gone"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="2dp"
-                    app:strokeWidth="1.5dp"
+                    app:strokeWidth="3dp"
                     app:strokeColor="@color/pink_primary"
                     app:cardBackgroundColor="?attr/colorSurface">
 
@@ -113,7 +111,9 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/til_incident_title"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.App.TextInputLayout"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="120"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -124,6 +124,8 @@
                         android:id="@+id/et_incident_title"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:hint="@string/form_hint_title"
+                        android:textColorHint="?attr/colorOnSurfaceVariant"
                         android:inputType="textCapSentences"
                         android:textColor="?attr/colorOnSurface"
                         android:minHeight="48dp"
@@ -141,7 +143,9 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/til_incident_location"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.App.TextInputLayout"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="160"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -152,6 +156,8 @@
                         android:id="@+id/et_incident_location"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:hint="@string/form_hint_location"
+                        android:textColorHint="?attr/colorOnSurfaceVariant"
                         android:inputType="textCapWords"
                         android:textColor="?attr/colorOnSurface"
                         android:minHeight="48dp"
@@ -179,42 +185,64 @@
                         android:id="@+id/rb_priority_urgent"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:backgroundTint="@color/f7_new_bg"
-                            android:background="@drawable/bg_badge_pending"
-                        android:padding="10dp"
-                        android:layout_marginBottom="6dp"
-                        android:text="@string/priority_urgent"
-                        android:textColor="@color/f7_new_fg"
-                            android:buttonTint="@color/f7_new_fg"
-                        android:textSize="13sp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/bg_priority_card_urgent"
+                        android:button="@null"
+                        android:drawableStart="@drawable/ic_urgent"
+                        android:drawableEnd="@drawable/sel_priority_mark"
+                        android:drawablePadding="12dp"
+                        android:drawableTint="@color/f7_new_fg"
+                        android:minHeight="56dp"
+                        android:paddingStart="16dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="16dp"
+                        android:paddingBottom="8dp"
+                        android:text="@string/stats_priority_urgent"
+                        android:textColor="@color/d_danger"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <RadioButton
                         android:id="@+id/rb_priority_normal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/bg_priority_card_normal"
+                        android:button="@null"
+                        android:drawableStart="@drawable/ic_clock"
+                        android:drawableEnd="@drawable/sel_priority_mark"
+                        android:drawablePadding="12dp"
+                        android:drawableTint="@color/f7_progress_fg"
                         android:checked="true"
-                        android:backgroundTint="@color/f7_progress_bg"
-                            android:background="@drawable/bg_badge_pending"
-                        android:padding="10dp"
-                        android:layout_marginBottom="6dp"
-                        android:text="@string/priority_normal"
-                        android:textColor="@color/f7_progress_fg"
-                            android:buttonTint="@color/f7_progress_fg"
-                        android:textSize="13sp"
+                        android:minHeight="56dp"
+                        android:paddingStart="16dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="16dp"
+                        android:paddingBottom="8dp"
+                        android:text="@string/stats_priority_normal"
+                        android:textColor="@color/d_warn"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <RadioButton
                         android:id="@+id/rb_priority_low"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:backgroundTint="@color/f7_assigned_bg"
-                            android:background="@drawable/bg_badge_pending"
-                        android:padding="10dp"
-                        android:text="@string/priority_low"
-                        android:textColor="@color/f7_assigned_fg"
-                            android:buttonTint="@color/f7_assigned_fg"
-                        android:textSize="13sp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/bg_priority_card_low"
+                        android:button="@null"
+                        android:drawableStart="@drawable/ic_chevron_down"
+                        android:drawableEnd="@drawable/sel_priority_mark"
+                        android:drawablePadding="12dp"
+                        android:drawableTint="@color/f7_assigned_fg"
+                        android:minHeight="56dp"
+                        android:paddingStart="16dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="16dp"
+                        android:paddingBottom="8dp"
+                        android:text="@string/stats_priority_low"
+                        android:textColor="@color/d_info"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
                 </RadioGroup>
 
@@ -229,7 +257,9 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/til_incident_desc"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.App.TextInputLayout"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="2000"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -240,6 +270,8 @@
                         android:id="@+id/et_incident_desc"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:hint="@string/form_hint_desc"
+                        android:textColorHint="?attr/colorOnSurfaceVariant"
                         android:gravity="top|start"
                         android:inputType="textMultiLine"
                         android:lines="4"
@@ -257,6 +289,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_submit_incident"
+                        style="@style/Widget.App.Button.Primary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="52dp"
@@ -266,11 +299,8 @@
                         android:singleLine="false"
                         android:maxLines="4"
                         android:text="@string/btn_submit_incident"
-                        android:textColor="@color/f7_photo_button_fg"
                         android:textSize="15sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="@color/f7_submit_bg"
-                        app:cornerRadius="12dp" />
+                        app:cornerRadius="@dimen/d_radius_pill" />
 
                     <ProgressBar
                         android:id="@+id/pb_submit_loading"
@@ -282,7 +312,7 @@
                 </RelativeLayout>
 
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
     </LinearLayout>
 </ScrollView>

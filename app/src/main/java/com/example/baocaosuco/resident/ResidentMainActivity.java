@@ -41,6 +41,14 @@ public class ResidentMainActivity extends AppCompatActivity {
     private TextView tvGreeting;
     private TextView tvName;
     private TextView tvEmail;
+    private int pendingFilterChip;
+    private String pendingTarget;
+    private static final int TAB_HOME = 0;
+    private static final int TAB_FORM = 1;
+    private static final int TAB_PENDING = 2;
+    private static final int TAB_TRACKING = 3;
+    private int selectedTab = TAB_HOME;
+    private com.example.baocaosuco.integration.ui.IncidentListUi.PageLoader badgePages;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,16 +85,18 @@ public class ResidentMainActivity extends AppCompatActivity {
             @Override public void handleOnBackPressed() { switchToHome(); }
         };
         getOnBackPressedDispatcher().addCallback(this, formBack);
-        syncFormChrome(getSupportFragmentManager().findFragmentById(R.id.fragment_container)
-                instanceof CreateIncidentFragment);
+        // After a rotation the tab is derived from the restored fragment.
+        syncChrome(tabOf(getSupportFragmentManager().findFragmentById(R.id.fragment_container)));
 
         IncidentUiText.applyInsets(this, findViewById(R.id.main));
+        findViewById(R.id.btn_header_back).setOnClickListener(
+                v -> getOnBackPressedDispatcher().onBackPressed());
         if (getResources().getConfiguration().screenHeightDp < 600
                 || getResources().getConfiguration().fontScale >= 1.3f) {
             View avatar = findViewById(R.id.iv_header_avatar);
             ((View) avatar.getParent()).setVisibility(View.GONE);
-            // The welcome line already identifies the dashboard on compact screens.
-            findViewById(R.id.title_text).setVisibility(View.GONE);
+            // The title names the screen; the welcome line is dropped on compact screens.
+            findViewById(R.id.welcome_text).setVisibility(View.GONE);
             View header = findViewById(R.id.container_merged_header);
             int vertical = Math.round(12 * getResources().getDisplayMetrics().density);
             header.setPaddingRelative(header.getPaddingStart(), vertical, header.getPaddingEnd(), vertical);
@@ -105,38 +115,17 @@ public class ResidentMainActivity extends AppCompatActivity {
         String initialName = getIntent().getStringExtra("displayName");
         setGreetingText(initialName);
 
-        AuthRepositories.get(this).getCurrentUser(new AuthRepository.Callback<User>() {
-            @Override
-            public void onSuccess(User user) {
-                if (isFinishing() || isDestroyed()) return;
-                if (user == null || !User.ROLE_RESIDENT.equals(user.getRole())) {
-                    redirectToMain();
-                    return;
-                }
-                residentVerified = true;
-                Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
-                if (content instanceof CreateIncidentFragment) {
-                    ((CreateIncidentFragment) content).refreshPhotoAccess();
-                }
-                if (user.getDisplayName() != null && !user.getDisplayName().trim().isEmpty()) {
-                    setGreetingText(user.getDisplayName());
-                    tvName.setText(user.getDisplayName());
-                }
-                if (user.getEmail() != null) {
-                    tvEmail.setText(user.getEmail());
-                }
-            }
-
-            @Override
-            public void onError(String message) {
-                if (isFinishing() || isDestroyed()) return;
-                redirectToMain();
-            }
-        });
+        findViewById(R.id.btn_profile_retry).setOnClickListener(v -> loadProfile());
+        loadProfile();
 
         ImageButton btnLogout = findViewById(R.id.logout_button);
         if (btnLogout != null) {
-            btnLogout.setOnClickListener(v -> logout());
+            btnLogout.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.profile_logout)
+                    .setMessage(R.string.account_logout_confirm)
+                    .setNegativeButton(R.string.account_cancel, null)
+                    .setPositiveButton(R.string.profile_logout, (d, w) -> logout())
+                    .show());
         }
 
         View navHome = findViewById(R.id.nav_item_home);
@@ -147,8 +136,32 @@ public class ResidentMainActivity extends AppCompatActivity {
             navHome.setOnClickListener(v -> switchToHome());
         }
         navCreate.setOnClickListener(v -> switchToCreateIncident());
+        com.example.baocaosuco.integration.ui.UiMotion.press(navCreate, true);
+        findViewById(R.id.nav_item_pending).setOnClickListener(v -> showPending());
+        findViewById(R.id.nav_item_tracking).setOnClickListener(v -> showTracking());
+        badgePages = new com.example.baocaosuco.integration.ui.IncidentListUi.PageLoader(
+                new com.example.baocaosuco.data.repository.FirebaseIncidentRepository().residentPages(),
+                new com.example.baocaosuco.integration.ui.IncidentListUi.PageLoader.Listener() {
+                    @Override public void onPage(java.util.List<com.example.baocaosuco.data.incident.IncidentSnapshot> rows,
+                                                 boolean hasMore, boolean loading) {
+                        if (selectedTab == TAB_PENDING) return;
+                        com.google.firebase.auth.FirebaseUser user =
+                                com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+                        String uid = user == null ? null : user.getUid();
+                        PendingCountStore.shared().update(uid, PendingConfirmations.count(rows, uid));
+                        refreshPendingBadge();
+                    }
+
+                    @Override public void onError(java.util.List<com.example.baocaosuco.data.incident.IncidentSnapshot> rows,
+                                                  com.example.baocaosuco.data.repository.IncidentRepository.Error error) {
+                        // Keep the last known number; the bar must never break because of the badge.
+                    }
+                });
+        refreshPendingBadge();
         findViewById(R.id.nav_item_profile).setOnClickListener(v -> {
-            if (residentVerified) AccountProfileDialog.open(this, User.ROLE_RESIDENT);
+            if (residentVerified) {
+                startActivity(new Intent(this, ResidentProfileActivity.class));
+            }
         });
         if (btnCameraFab != null) {
             btnCameraFab.setOnClickListener(v -> switchToCreateIncident());
@@ -171,26 +184,186 @@ public class ResidentMainActivity extends AppCompatActivity {
                 && (((CreateIncidentFragment) content).isSubmitting() || photoBridge.isBusy())) return;
         if (content instanceof ResidentListFragment) return;
         photoBridge.clearSelected();
-        syncFormChrome(false);
+        syncChrome(TAB_HOME);
         loadFragment(new ResidentListFragment());
     }
 
+    /** The "Xác nhận" tab: the resident's own Hoàn tất incidents waiting for Đồng ý / Chưa xong. */
+    public void showPending() {
+        Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (content instanceof ResidentPendingFragment) return;
+        if (content instanceof CreateIncidentFragment
+                && (((CreateIncidentFragment) content).isSubmitting() || photoBridge.isBusy())) return;
+        photoBridge.clearSelected();
+        syncChrome(TAB_PENDING);
+        loadFragment(new ResidentPendingFragment());
+    }
+
+    /** The "Theo dõi" tab: the resident's open incidents with their deadline countdown. */
+    public void showTracking() {
+        Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (content instanceof ResidentTrackingFragment) return;
+        if (content instanceof CreateIncidentFragment
+                && (((CreateIncidentFragment) content).isSubmitting() || photoBridge.isBusy())) return;
+        photoBridge.clearSelected();
+        syncChrome(TAB_TRACKING);
+        loadFragment(new ResidentTrackingFragment());
+    }
+
+    /** Draws the count kept by {@link PendingCountStore}; the store only holds a number. */
+    void refreshPendingBadge() {
+        TextView badge = findViewById(R.id.tv_nav_pending_badge);
+        View item = findViewById(R.id.nav_item_pending);
+        if (badge == null || item == null) return;
+        com.google.firebase.auth.FirebaseUser user =
+                com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        int count = PendingCountStore.shared().countFor(user == null ? null : user.getUid());
+        String text = PendingCountStore.badgeText(count);
+        badge.setText(text);
+        badge.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        item.setContentDescription(count > 0
+                ? getString(R.string.nav_pending_description, count) : getString(R.string.nav_pending));
+    }
+
+    /**
+     * The account screen asks, via the running instance, to show the incident list with one
+     * filter. This only records the request: no role check, no sign-out, no recreation.
+     */
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        if (intent == null) return;
+        int chip = intent.getIntExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_FILTER, 0);
+        if (chip != 0) {
+            pendingFilterChip = chip;
+            intent.removeExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_FILTER);
+        }
+        String target = intent.getStringExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_TARGET);
+        if (target != null) {
+            pendingTarget = target;
+            intent.removeExtra(com.example.baocaosuco.integration.ui.AccountScreen.EXTRA_OPEN_TARGET);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Applied here, not in onNewIntent: fragment transactions are not allowed after the
+        // activity state was saved while another screen was on top.
+        if (pendingFilterChip != 0) {
+            int chip = pendingFilterChip;
+            pendingFilterChip = 0;
+            showHomeWithFilter(chip);
+        }
+        if (pendingTarget != null) {
+            String target = pendingTarget;
+            pendingTarget = null;
+            if (com.example.baocaosuco.integration.ui.AccountScreen.TARGET_PENDING.equals(target)) {
+                showPending();
+            } else if (com.example.baocaosuco.integration.ui.AccountScreen.TARGET_TRACKING.equals(target)) {
+                showTracking();
+            } else if (com.example.baocaosuco.integration.ui.AccountScreen.TARGET_CREATE.equals(target)) {
+                switchToCreateIncident();
+            }
+        }
+        refreshPendingBadge();
+        // Keep the bar's number fresh from the same pager the list uses.
+        badgePages.restart();
+    }
+
+    @Override
+    protected void onPause() {
+        badgePages.clear();
+        super.onPause();
+    }
+
+    private void showHomeWithFilter(int chipId) {
+        Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (content instanceof CreateIncidentFragment
+                && (((CreateIncidentFragment) content).isSubmitting() || photoBridge.isBusy())) return;
+        photoBridge.clearSelected();
+        syncChrome(TAB_HOME);
+        loadFragment(ResidentListFragment.withFilter(chipId));
+    }
+
     public void switchToCreateIncident() {
-        if (!residentVerified || formBack.isEnabled()) return;
-        syncFormChrome(true);
+        if (!residentVerified || selectedTab == TAB_FORM) return;
+        syncChrome(TAB_FORM);
         loadFragment(new CreateIncidentFragment());
     }
 
-    private void syncFormChrome(boolean form) {
-        formBack.setEnabled(form);
-        findViewById(R.id.nav_item_home).setSelected(!form);
+    private static int tabOf(Fragment content) {
+        if (content instanceof CreateIncidentFragment) return TAB_FORM;
+        if (content instanceof ResidentPendingFragment) return TAB_PENDING;
+        if (content instanceof ResidentTrackingFragment) return TAB_TRACKING;
+        return TAB_HOME;
+    }
+
+    /**
+     * Marks the selected bottom tab. The system Back button returns to Trang chủ from both the
+     * report form and the Xác nhận tab; on Trang chủ it keeps its normal behaviour. The camera
+     * item keeps its original selected state (selected only while the form is open).
+     */
+    private void syncChrome(int tab) {
+        selectedTab = tab;
+        boolean home = tab == TAB_HOME;
+        boolean form = tab == TAB_FORM;
+        boolean pending = tab == TAB_PENDING;
+        boolean tracking = tab == TAB_TRACKING;
+        formBack.setEnabled(!home);
+        findViewById(R.id.nav_item_home).setSelected(home);
         findViewById(R.id.nav_item_projects).setSelected(form);
-        int color = ContextCompat.getColor(this, form ? R.color.f7_nav : R.color.f7_nav_active);
-        ((ImageView) findViewById(R.id.iv_nav_home)).setColorFilter(color);
-        ((TextView) findViewById(R.id.tv_nav_home)).setTextColor(color);
-        findViewById(R.id.dot_nav_home).setVisibility(form ? View.GONE : View.VISIBLE);
-        findViewById(R.id.dot_nav_projects).setVisibility(form ? View.VISIBLE : View.GONE);
-        findViewById(R.id.container_merged_header).setVisibility(form ? View.GONE : View.VISIBLE);
+        findViewById(R.id.nav_item_pending).setSelected(pending);
+        findViewById(R.id.nav_item_tracking).setSelected(tracking);
+        int trackingColor = ContextCompat.getColor(this, tracking ? R.color.d_brand_ink : R.color.d_ink);
+        ((ImageView) findViewById(R.id.iv_nav_tracking)).setColorFilter(trackingColor);
+        ((TextView) findViewById(R.id.tv_nav_tracking)).setTextColor(trackingColor);
+        findViewById(R.id.dot_nav_tracking).setVisibility(View.GONE);
+        int homeColor = ContextCompat.getColor(this, home ? R.color.d_brand_ink : R.color.d_ink);
+        ((ImageView) findViewById(R.id.iv_nav_home)).setColorFilter(homeColor);
+        ((TextView) findViewById(R.id.tv_nav_home)).setTextColor(homeColor);
+        int pendingColor = ContextCompat.getColor(this, pending ? R.color.d_brand_ink : R.color.d_ink);
+        ((ImageView) findViewById(R.id.iv_nav_pending)).setColorFilter(pendingColor);
+        ((TextView) findViewById(R.id.tv_nav_pending)).setTextColor(pendingColor);
+        findViewById(R.id.dot_nav_home).setVisibility(View.GONE);
+        findViewById(R.id.dot_nav_projects).setVisibility(View.GONE);
+        findViewById(R.id.dot_nav_pending).setVisibility(View.GONE);
+        fitNavigationLabels(tab);
+        findViewById(R.id.btn_header_back).setVisibility(home ? View.GONE : View.VISIBLE);
+        ((TextView) findViewById(R.id.title_text)).setText(home ? R.string.header_title_home
+                : form ? R.string.header_title_form : pending ? R.string.header_title_pending
+                : R.string.header_title_tracking);
+    }
+
+    /** Very large text: only the selected tab keeps its label; the others keep their content description. */
+    private void fitNavigationLabels(int tab) {
+        boolean large = getResources().getConfiguration().fontScale > 1.3f;
+        boolean narrow = getResources().getConfiguration().screenWidthDp <= 360;
+        int[][] items = {{R.id.nav_item_home, R.id.tv_nav_home, TAB_HOME},
+                {R.id.nav_item_tracking, R.id.tv_nav_tracking, TAB_TRACKING},
+                {R.id.nav_item_projects, R.id.tv_nav_projects, TAB_FORM},
+                {R.id.nav_item_pending, R.id.tv_nav_pending, TAB_PENDING},
+                {R.id.nav_item_profile, R.id.tv_nav_profile, -1}};
+        for (int[] item : items) {
+            TextView label = findViewById(item[1]);
+            if (label == null) continue;
+            View holder = findViewById(item[0]);
+            if (narrow && item[0] != R.id.nav_item_projects) {
+                int inset = getResources().getDimensionPixelSize(R.dimen.spacing_xs);
+                holder.setPaddingRelative(inset, holder.getPaddingTop(), inset, holder.getPaddingBottom());
+            }
+            if (holder.getContentDescription() == null || holder.getContentDescription().length() == 0) {
+                holder.setContentDescription(label.getText());
+            }
+            // Large text: icons only (the pill marks the selected tab, content descriptions name them),
+            // so no label is clipped and the bar keeps one height.
+            label.setVisibility(large ? View.GONE : View.VISIBLE);
+            // Icon only: centre it in the pill instead of leaving it on the label line.
+            if (holder instanceof android.widget.LinearLayout) {
+                ((android.widget.LinearLayout) holder).setGravity(large
+                        ? android.view.Gravity.CENTER : android.view.Gravity.CENTER_HORIZONTAL | android.view.Gravity.BOTTOM);
+            }
+        }
     }
 
     IncidentPhotoUiBridge photoBridge() { return photoBridge; }
@@ -207,9 +380,57 @@ public class ResidentMainActivity extends AppCompatActivity {
     }
 
     private void loadFragment(Fragment fragment) {
-        getSupportFragmentManager().beginTransaction()
-                .replace(R.id.fragment_container, fragment)
-                .commit();
+        androidx.fragment.app.FragmentTransaction transaction =
+                getSupportFragmentManager().beginTransaction();
+        if (com.example.baocaosuco.integration.ui.UiMotion.enabled(this)) {
+            transaction.setCustomAnimations(R.anim.ui_fade_in, R.anim.ui_fade_out);
+        }
+        transaction.replace(R.id.fragment_container, fragment).commit();
+    }
+
+    private void loadProfile() {
+        findViewById(R.id.panel_profile_error).setVisibility(View.GONE);
+        AuthRepositories.get(this).getCurrentUser(new AuthRepository.Callback<User>() {
+            @Override
+            public void onSuccess(User user) {
+                if (isFinishing() || isDestroyed()) return;
+                if (com.example.baocaosuco.integration.ui.ProfileGate.afterRead(user != null,
+                        user == null ? null : user.getRole(), User.ROLE_RESIDENT)
+                        != com.example.baocaosuco.integration.ui.ProfileGate.Outcome.OK) {
+                    redirectToMain();
+                    return;
+                }
+                residentVerified = true;
+                Fragment content = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+                if (content instanceof CreateIncidentFragment) {
+                    ((CreateIncidentFragment) content).refreshPhotoAccess();
+                }
+                {
+                    String shown = com.example.baocaosuco.integration.ui.DisplayNameUi.friendly(
+                            user.getDisplayName(), user.getEmail(), getString(R.string.profile_role_resident));
+                    setGreetingText(shown);
+                    tvName.setText(shown);
+                }
+                if (user.getEmail() != null) {
+                    tvEmail.setText(user.getEmail());
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
+                // A failed read (network, timeout) keeps the user here with a retry; the
+                // wrong-role and missing-profile cases above still go back as before.
+                if (com.example.baocaosuco.integration.ui.ProfileGate.afterError()
+                        == com.example.baocaosuco.integration.ui.ProfileGate.Outcome.RETRY) {
+                    showProfileError();
+                }
+            }
+        });
+    }
+
+    private void showProfileError() {
+        findViewById(R.id.panel_profile_error).setVisibility(View.VISIBLE);
     }
 
     private void redirectToMain() {
@@ -220,6 +441,8 @@ public class ResidentMainActivity extends AppCompatActivity {
     }
 
     private void logout() {
+        com.example.baocaosuco.manager.HandlerSuggestionStore.shared().clear();
+        PendingCountStore.shared().clear();
         AuthRepositories.get(this).signOut();
         Intent intent = new Intent(this, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

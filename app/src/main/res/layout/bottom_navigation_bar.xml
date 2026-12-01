@@ -7,14 +7,15 @@
     android:orientation="vertical"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:paddingStart="@dimen/spacing_m"
-    android:paddingEnd="@dimen/spacing_m"
+    android:paddingStart="@dimen/spacing_xs"
+    android:paddingEnd="@dimen/spacing_xs"
     android:paddingTop="@dimen/spacing_xs"
     android:paddingBottom="@dimen/spacing_m">
 
     <!-- Clear Horizontal Separator Line / Divider directly above Bottom Navigation Bar -->
     <View
         android:id="@+id/nav_divider_line"
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="1.5dp"
         android:layout_marginBottom="8dp"
@@ -26,49 +27,54 @@
         android:id="@+id/custom_bottom_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="@dimen/nav_bar_height"
+        android:minHeight="84dp"
         android:background="@drawable/bg_floating_nav_bar"
-        android:elevation="10dp"
+        android:elevation="0dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/spacing_xs"
-        android:paddingEnd="@dimen/spacing_xs"
-        android:paddingTop="@dimen/spacing_xs"
-        android:paddingBottom="@dimen/spacing_xs">
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
 
         <!-- 1. Home Tab (Trang chủ) -->
         <LinearLayout
             android:id="@+id/nav_item_home"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:minHeight="48dp"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/sel_d_nav_item"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center"
+            android:gravity="center_horizontal|bottom"
             android:orientation="vertical"
-            android:paddingTop="@dimen/spacing_2xs"
-            android:paddingBottom="@dimen/spacing_2xs">
+            android:paddingTop="6dp"
+            android:paddingBottom="8dp">
 
             <ImageView
                 android:id="@+id/iv_nav_home"
                 android:layout_width="@dimen/icon_size_m"
                 android:layout_height="@dimen/icon_size_m"
                 android:src="@drawable/ic_nav_home"
-                app:tint="@color/f7_nav_active"
+                app:tint="@color/d_brand_ink"
                 android:contentDescription="@string/nav_home" />
 
             <TextView
                 android:id="@+id/tv_nav_home"
                 android:gravity="center"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:text="@string/nav_home"
-                android:textColor="@color/f7_nav_active"
-                android:textSize="@dimen/text_nav_label"
-                android:textStyle="bold" />
+                android:textColor="@color/f7_nav_active" />
 
             <!-- Active Dot Indicator -->
             <View
@@ -80,34 +86,84 @@
                 android:visibility="visible" />
         </LinearLayout>
 
+        <!-- 2. Tracking tab (Theo dõi): open incidents of the resident -->
+        <LinearLayout
+            android:id="@+id/nav_item_tracking"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:minHeight="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/sel_d_nav_item"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal|bottom"
+            android:orientation="vertical"
+            android:paddingTop="6dp"
+            android:paddingBottom="8dp">
+
+            <ImageView
+                android:id="@+id/iv_nav_tracking"
+                android:layout_width="@dimen/icon_size_m"
+                android:layout_height="@dimen/icon_size_m"
+                android:src="@drawable/ic_nav_tracking"
+                app:tint="@color/d_ink"
+                android:contentDescription="@string/nav_tracking" />
+
+            <TextView
+                android:id="@+id/tv_nav_tracking"
+                android:gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_2xs"
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:text="@string/nav_tracking"
+                android:textColor="@color/d_ink" />
+
+            <View
+                android:id="@+id/dot_nav_tracking"
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/bg_active_dot"
+                android:visibility="gone" />
+        </LinearLayout>
+
         <!-- 3. Prominent Center Camera Button Container -->
         <LinearLayout
             android:id="@+id/nav_item_projects"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:minHeight="48dp"
             android:layout_weight="1"
             android:contentDescription="@string/gd_ui_camera_report"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:gravity="center_horizontal|bottom"
+            android:orientation="vertical"
+            android:paddingTop="6dp"
+            android:paddingBottom="8dp">
 
             <LinearLayout
                 android:id="@+id/btn_camera_fab"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/bg_camera_fab"
                 android:importantForAccessibility="noHideDescendants"
                 android:clickable="false"
                 android:focusable="false"
-                android:elevation="4dp"
+                android:elevation="0dp"
                 android:gravity="center">
 
                 <ImageView
                     android:id="@+id/iv_nav_projects"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:src="@drawable/ic_camera"
                     app:tint="@color/white"
                     android:clickable="false"
@@ -118,11 +174,17 @@
             <TextView
                 android:id="@+id/tv_nav_projects"
                 android:gravity="center"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_2xs"
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:text="@string/nav_create"
-                android:textColor="@color/f7_nav_active"
-                android:textSize="@dimen/text_nav_label" />
+                android:textColor="@color/d_ink"
+                android:textStyle="bold" />
 
             <View
                 android:id="@+id/dot_nav_projects"
@@ -133,38 +195,118 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- 4. Pending confirmation tab (Xác nhận) with a count badge -->
+        <LinearLayout
+            android:id="@+id/nav_item_pending"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:minHeight="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/sel_d_nav_item"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:clickable="true"
+            android:contentDescription="@string/nav_pending"
+            android:focusable="true"
+            android:gravity="center_horizontal|bottom"
+            android:orientation="vertical"
+            android:paddingTop="6dp"
+            android:paddingBottom="8dp">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:clipChildren="false">
+
+                <ImageView
+                    android:id="@+id/iv_nav_pending"
+                    android:layout_width="@dimen/icon_size_m"
+                    android:layout_height="@dimen/icon_size_m"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_nav_pending"
+                    app:tint="@color/d_ink" />
+
+                <TextView
+                    android:id="@+id/tv_nav_pending_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="16dp"
+                    android:layout_gravity="end|top"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="-6dp"
+                    android:layout_marginEnd="-12dp"
+                    android:background="@drawable/bg_d_tag_danger"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:minWidth="16dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:textColor="@color/d_danger"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_nav_pending"
+                android:gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_2xs"
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:text="@string/nav_pending"
+                android:textColor="@color/d_ink" />
+
+            <View
+                android:id="@+id/dot_nav_pending"
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/bg_active_dot"
+                android:visibility="gone" />
+        </LinearLayout>
+
         <!-- 5. Profile Tab (Cá nhân) -->
         <LinearLayout
             android:id="@+id/nav_item_profile"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:minHeight="48dp"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/sel_d_nav_item"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center"
+            android:gravity="center_horizontal|bottom"
             android:orientation="vertical"
-            android:paddingTop="@dimen/spacing_2xs"
-            android:paddingBottom="@dimen/spacing_2xs">
+            android:paddingTop="6dp"
+            android:paddingBottom="8dp">
 
             <ImageView
                 android:id="@+id/iv_nav_profile"
                 android:layout_width="@dimen/icon_size_m"
                 android:layout_height="@dimen/icon_size_m"
                 android:src="@drawable/ic_nav_profile"
-                app:tint="@color/f7_nav"
+                app:tint="@color/d_ink"
                 android:contentDescription="@string/nav_profile_tab" />
 
             <TextView
                 android:id="@+id/tv_nav_profile"
                 android:gravity="center"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:text="@string/nav_profile_tab"
-                android:textColor="@color/f7_nav"
-                android:textSize="@dimen/text_nav_label" />
+                android:textColor="@color/d_ink" />
 
             <View
                 android:id="@+id/dot_nav_profile"

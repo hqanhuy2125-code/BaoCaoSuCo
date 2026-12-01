@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared UI standard (Hướng D): card, chip and button styles. Bold black outlines, brand pink actions. -->
+<resources>
+    <!-- MaterialCardView version of the D card (flat: the hard shadow is only on Widget.D.Card views). -->
+    <style name="Widget.App.Card" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">@dimen/d_radius_lg</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">@dimen/d_border_bold</item>
+        <item name="strokeColor">@color/d_outline</item>
+        <item name="cardBackgroundColor">@color/d_surface</item>
+    </style>
+
+    <!-- Choice chip: 3dp outline, pill, brand when selected (white on brand 4.6:1). Visible height 36dp,
+         the touch target is still raised to 48dp. -->
+    <style name="Widget.App.Chip" parent="Widget.MaterialComponents.Chip.Choice">
+        <item name="chipMinHeight">36dp</item>
+        <item name="ensureMinTouchTargetSize">true</item>
+        <item name="chipBackgroundColor">@color/f7_chip_bg</item>
+        <item name="chipStrokeColor">@color/d_outline</item>
+        <item name="chipStrokeWidth">@dimen/d_border_bold</item>
+        <item name="chipCornerRadius">@dimen/d_radius_pill</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textColor">@color/f7_chip_fg</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Action button: brand fill, white text, bold black outline. -->
+    <style name="Widget.App.Button.Primary" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/d_brand</item>
+        <item name="android:textColor">@color/d_brand_ink</item>
+        <item name="strokeColor">@color/d_outline</item>
+        <item name="strokeWidth">@dimen/d_border_bold</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">@dimen/d_radius_md</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="Widget.App.Button.Secondary" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="strokeColor">@color/d_outline</item>
+        <item name="strokeWidth">@dimen/d_border_bold</item>
+        <item name="android:textColor">@color/d_ink</item>
+        <item name="backgroundTint">@color/d_surface</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">@dimen/d_radius_md</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="Widget.App.Button.Text" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Text field: 3dp outline (brand when focused), 16dp radius. -->
+    <style name="Widget.App.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/f7_input_stroke</item>
+        <item name="boxStrokeWidth">@dimen/d_border_bold</item>
+        <item name="boxStrokeWidthFocused">@dimen/d_border_bold</item>
+        <item name="boxCornerRadiusTopStart">@dimen/d_radius_md</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/d_radius_md</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/d_radius_md</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/d_radius_md</item>
+        <item name="boxBackgroundColor">@color/d_surface</item>
+    </style>
+</resources>

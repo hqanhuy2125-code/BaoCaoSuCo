@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hướng D action button as a plain background (for non-Material views): brand fill, bold black outline. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#40FFFFFF">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/d_brand" />
+            <stroke
+                android:width="@dimen/d_border_bold"
+                android:color="@color/d_outline" />
+            <corners android:radius="@dimen/d_radius_md" />
+        </shape>
+    </item>
+</ripple>

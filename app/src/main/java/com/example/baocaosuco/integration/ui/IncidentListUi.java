@@ -39,6 +39,7 @@ public final class IncidentListUi {
     private final int all;
     private List<IncidentSnapshot> rows = Collections.emptyList();
     private boolean loaded;
+    private boolean animateNext = true;
     private final boolean manager;
     private ManagerPageOrder sort = ManagerPageOrder.PRIORITY_THEN_DUE;
     private View sortButton;
@@ -60,6 +61,11 @@ public final class IncidentListUi {
         addChip(R.id.chip_mgr_assigned, "Đã phân công");
         addChip(R.id.chip_mgr_closed, "Đã đóng");
         if (manager) {
+            // Grouped filters that match the statistics cards (pending / finished).
+            addChip(R.id.chip_mgr_waiting, root.getContext().getString(R.string.filter_waiting));
+            addChip(R.id.chip_mgr_done, root.getContext().getString(R.string.filter_done));
+        }
+        if (manager) {
             sortButton = root.findViewById(R.id.f7_manager_sort);
             updateSortLabel();
             sortButton.setOnClickListener(this::showSortMenu);
@@ -77,6 +83,7 @@ public final class IncidentListUi {
         filters.setSelectionRequired(true);
         filters.check(all);
         filters.setOnCheckedStateChangeListener((group, ids) -> {
+            UiMotion.haptic(group);
             render();
             if (onFilterChanged != null) onFilterChanged.accept(group.getCheckedChipId());
         });
@@ -139,10 +146,29 @@ public final class IncidentListUi {
     public void showAll() { filters.check(all); }
     public void showOverdue() { filters.check(R.id.chip_mgr_overdue); }
 
+    /** Selects a filter chip by id (used when the statistics screen opens a filtered list). */
+    public void showFilter(int chipId) {
+        if (filters.findViewById(chipId) != null) filters.check(chipId);
+    }
+
+    /** Shows the overdue count on the chip, e.g. "Quá hạn (3)", from the loaded incidents. */
+    private void updateOverdueBadge(long now) {
+        if (!manager) return;
+        Chip chip = filters.findViewById(R.id.chip_mgr_overdue);
+        if (chip == null) return;
+        int count = 0;
+        for (IncidentSnapshot row : rows) {
+            if (ManagerIncidentCoordinator.isOverdue(row, now)) count++;
+        }
+        chip.setText(count == 0 ? chip.getContext().getString(R.string.filter_overdue)
+                : chip.getContext().getString(R.string.filter_overdue_badge, count));
+    }
+
     public void busy(boolean active) {
         loading.setVisibility(active ? View.VISIBLE : View.GONE);
         if (active) {
             loaded = false;
+            animateNext = true;
             error.setVisibility(View.GONE);
             empty.setVisibility(View.GONE);
             list.setVisibility(View.GONE);
@@ -171,21 +197,39 @@ public final class IncidentListUi {
         pagingStatus = new TextView(list.getContext());
         pagingStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         strip.addView(pagingStatus);
-        pagingAction = new MaterialButton(list.getContext());
+        pagingAction = new MaterialButton(list.getContext(), null,
+                androidx.appcompat.R.attr.borderlessButtonStyle);
+        pagingAction.setMinHeight(Math.round(48 * list.getResources().getDisplayMetrics().density));
+        pagingAction.setTextColor(androidx.core.content.ContextCompat.getColor(
+                list.getContext(), R.color.f7_nav_active));
         pagingAction.setOnClickListener(v -> nextOrStop.run());
         strip.addView(pagingAction, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         container.addView(strip, container.indexOfChild(content));
     }
 
     public void showPage(List<IncidentSnapshot> result, boolean hasMore, boolean loadingMore) {
         busy(false);
         showRows(result);
+        // Nothing yet but still loading: show the skeleton, not a list or the "no incidents" state.
+        if (result.isEmpty() && loadingMore) {
+            empty.setVisibility(View.GONE);
+            loading.setVisibility(View.VISIBLE);
+        }
+        if (manager) {
+            // Only a name + held-count summary is kept, for the Phân công suggestions.
+            com.google.firebase.auth.FirebaseUser user =
+                    com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+            com.example.baocaosuco.manager.HandlerSuggestionStore.shared().update(
+                    user == null ? null : user.getUid(),
+                    com.example.baocaosuco.manager.HandlerDirectory.build(result,
+                            System.currentTimeMillis()));
+        }
         if (pagingStatus == null) return;
         pagingStatus.setText(loadingMore ? "Đang tải sự cố…" : hasMore
                 ? "Đã tải " + result.size() + " sự cố · Có thể còn kết quả"
                 : "Đã tải " + result.size() + " sự cố · Đã hết kết quả");
-        pagingAction.setText(loadingMore ? "Dừng tải" : "Tải thêm");
+        pagingAction.setText(loadingMore ? R.string.paging_stop : R.string.paging_more);
         pagingAction.setVisibility(loadingMore || hasMore ? View.VISIBLE : View.GONE);
     }
 
@@ -213,6 +257,7 @@ public final class IncidentListUi {
         }
         loaded = false;
         rows = Collections.emptyList();
+        updateOverdueBadge(System.currentTimeMillis());
         adapter.setItems(rows);
         list.setVisibility(View.GONE);
         empty.setVisibility(View.GONE);
@@ -220,11 +265,23 @@ public final class IncidentListUi {
         error.setVisibility(View.VISIBLE);
     }
 
+    /** The resident empty state tells "nothing matches" apart from "nothing reported yet". */
+    private void bindEmptyText(boolean filtered) {
+        TextView title = empty.findViewById(R.id.tv_empty_title);
+        TextView sub = empty.findViewById(R.id.tv_empty_sub);
+        View create = empty.findViewById(R.id.btn_empty_create);
+        if (title == null || sub == null || create == null) return;
+        title.setText(filtered ? R.string.empty_filtered_title : R.string.empty_incidents);
+        sub.setText(filtered ? R.string.empty_filtered_sub : R.string.empty_incidents_sub);
+        create.setVisibility(filtered ? View.GONE : View.VISIBLE);
+    }
+
     private void render() {
         if (!loaded) return;
         String query = search.getText().toString().trim().toLowerCase(Locale.ROOT);
         int filter = filters.getCheckedChipId();
         long now = System.currentTimeMillis();
+        updateOverdueBadge(now);
         List<IncidentSnapshot> matching = new ArrayList<>();
         for (IncidentSnapshot row : rows) {
             String description = (row.getTitle() + " " + row.getLocation() + " " + row.getId())
@@ -232,7 +289,15 @@ public final class IncidentListUi {
             if (description.contains(query) && matches(row, filter, now)) matching.add(row);
         }
         if (manager) sort.sort(matching);
+        if (animateNext && !matching.isEmpty() && UiMotion.enabled(list.getContext())) {
+            // The cards come in one after another, once per load; never when animations are off.
+            list.setLayoutAnimation(android.view.animation.AnimationUtils.loadLayoutAnimation(
+                    list.getContext(), R.anim.ui_list_layout));
+            list.scheduleLayoutAnimation();
+        }
+        if (!matching.isEmpty()) animateNext = false;
         adapter.setItems(matching);
+        if (!manager) bindEmptyText(!rows.isEmpty() && matching.isEmpty());
         empty.setVisibility(matching.isEmpty() ? View.VISIBLE : View.GONE);
         list.setVisibility(matching.isEmpty() ? View.GONE : View.VISIBLE);
     }
@@ -351,6 +416,12 @@ public final class IncidentListUi {
         if (filter == R.id.chip_mgr_processing || filter == R.id.chip_processing) return "IN_PROGRESS".equals(row.getStatusCode());
         if (filter == R.id.chip_mgr_completed || filter == R.id.chip_completed) return "COMPLETED".equals(row.getStatusCode());
         if (filter == R.id.chip_mgr_closed) return "CLOSED".equals(row.getStatusCode());
+        if (filter == R.id.chip_mgr_waiting) {
+            return "NEW".equals(row.getStatusCode()) || "ASSIGNED".equals(row.getStatusCode());
+        }
+        if (filter == R.id.chip_mgr_done) {
+            return "COMPLETED".equals(row.getStatusCode()) || "CLOSED".equals(row.getStatusCode());
+        }
         return true;
     }
 }

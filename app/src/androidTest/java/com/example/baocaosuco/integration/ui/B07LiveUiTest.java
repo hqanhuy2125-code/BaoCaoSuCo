@@ -22,12 +22,15 @@ import androidx.test.runner.lifecycle.Stage;
 import com.example.baocaosuco.R;
 import com.example.baocaosuco.auth.*;
 import com.example.baocaosuco.resident.ResidentMainActivity;
+import com.example.baocaosuco.resident.ResidentProfileActivity;
 import com.example.baocaosuco.resident.ResidentDetailActivity;
 import com.example.baocaosuco.manager.ManagerDetailActivity;
 import com.example.baocaosuco.manager.ManagerMainActivity;
+import com.example.baocaosuco.manager.ManagerProfileActivity;
 import com.example.baocaosuco.data.incident.*;
 import com.example.baocaosuco.data.repository.*;
 import com.google.firebase.FirebaseApp;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.android.gms.tasks.Tasks;
 import org.junit.*;
@@ -44,19 +47,36 @@ import static androidx.test.espresso.action.ViewActions.*;
 
 /** Explicit live UI acceptance. Credentials are private device files only. */
 public class B07LiveUiTest {
+    private static final String DEMO_PROJECT = "demo-baocaosuco-smoke";
+    private static boolean emulatorConnected;
     private final android.app.Instrumentation inst = InstrumentationRegistry.getInstrumentation();
     private final Properties config = new Properties();
     private Activity activity;
     private final String title = "B07 QA " + UUID.randomUUID().toString().substring(0,8);
 
     @Before public void setup() throws Exception {
-        assumeTrue("Live test is opt-in", "yes".equals(InstrumentationRegistry.getArguments().getString("b07Live")));
-        assertEquals("baocaosuco-c4ccc", FirebaseApp.getInstance().getOptions().getProjectId());
+        android.os.Bundle args = InstrumentationRegistry.getArguments();
+        boolean isolated = "yes".equals(args.getString("b07Isolated"));
+        boolean live = "yes".equals(args.getString("b07Live"));
+        assumeTrue("Choose isolated or explicitly authorized live B07", isolated || live);
+        assertFalse("Choose exactly one B07 environment", isolated && live);
+        String expectedProject = isolated ? DEMO_PROJECT : "baocaosuco-c4ccc";
+        assertEquals(expectedProject, FirebaseApp.getInstance().getOptions().getProjectId());
         try (InputStream input = new FileInputStream(new File(inst.getTargetContext().getFilesDir(),"backend-smoke.properties"))) {
             config.load(input);
         }
-        assertEquals("baocaosuco-c4ccc", config.getProperty("projectId"));
-        assertEquals("yes", config.getProperty("allowLiveTestWrites"));
+        assertEquals(expectedProject, config.getProperty("projectId"));
+        if (isolated) {
+            assertEquals("localhost", config.getProperty("emulatorHost"));
+            assertEquals("disabled", inst.getTargetContext().getString(R.string.evidence_environment));
+            if (!emulatorConnected) {
+                FirebaseAuth.getInstance().useEmulator("localhost", 9099);
+                FirebaseFirestore.getInstance().useEmulator("localhost", 8087);
+                emulatorConnected = true;
+            }
+        } else {
+            assertEquals("yes", config.getProperty("allowLiveTestWrites"));
+        }
     }
 
     @Test public void f7ReadOnly() throws Exception {
@@ -86,8 +106,11 @@ public class B07LiveUiTest {
         await(() -> activity.findViewById(R.id.et_search) != null, "Resident home");
         main(() -> ((EditText) activity.findViewById(R.id.et_search)).setText("F7 no match QA"));
         await(() -> activity.findViewById(R.id.layout_empty).isShown(), "Resident empty");
-        focusForScreenshot(R.id.btn_empty_create);
-        if (args.after) checkWholeLabel(R.id.btn_empty_create);
+        // A search with no match is a filtered empty state: the title says so and the
+        // "create" button is hidden (it only shows when nothing was reported at all).
+        focusForScreenshot(R.id.tv_empty_title);
+        main(() -> assertEquals(View.GONE, activity.findViewById(R.id.btn_empty_create).getVisibility()));
+        if (args.after) checkWholeLabel(R.id.tv_empty_title);
         screenshot(args.prefix + "-05-resident-empty");
         openResident("B07 QA e6172611");
         awaitStatus(R.id.tv_detail_status,"Đã đóng");
@@ -169,8 +192,11 @@ public class B07LiveUiTest {
         int top = view.getTotalPaddingTop();
         android.graphics.Rect visible = new android.graphics.Rect();
         assertTrue(view.getLocalVisibleRect(visible));
-        assertTrue("Rendered label lines must fit inside the visible view", visible.top <= top
-                && top + text.getLineBottom(last) <= visible.bottom);
+        assertTrue("Rendered label lines must fit inside the visible view "
+                        + view.getResources().getResourceEntryName(view.getId())
+                        + " (text " + top + ".." + (top + text.getLineBottom(last))
+                        + ", visible " + visible.top + ".." + visible.bottom + ")",
+                visible.top <= top && top + text.getLineBottom(last) <= visible.bottom);
     }
 
     private static final class BundleArgs {
@@ -188,6 +214,8 @@ public class B07LiveUiTest {
                 "yes".equals(InstrumentationRegistry.getArguments().getString("final01ReadOnly")));
         login("resident", ResidentMainActivity.class);
         openResident("B07 QA e6172611");
+        String existingId = activity.getIntent().getStringExtra("incident_id");
+        assertNotNull("Existing fixture detail must have an incident ID", existingId);
         await(() -> hasText(activity.getWindow().getDecorView(), "Ảnh chia sẻ chưa được cấu hình"),
                 "Resident evidence disabled by build configuration");
         focusForScreenshot(R.id.incident_evidence_panel);
@@ -211,9 +239,8 @@ public class B07LiveUiTest {
 
         login("resident", ResidentMainActivity.class);
         FirebaseIncidentRepository repository = new FirebaseIncidentRepository();
-        List<IncidentSnapshot> incidents = repo(cb -> repository.resident().listMine(cb));
-        IncidentSnapshot existing = incidents.stream().filter(i -> "B07 QA e6172611".equals(i.getTitle()))
-                .findFirst().orElseThrow(() -> new AssertionError("Existing QA fixture not found"));
+        IncidentSnapshot existing = repo(cb -> repository.resident().getMine(existingId, cb));
+        assertEquals("B07 QA e6172611", existing.getTitle());
         openForm();
         Uri media = insertGalleryPhoto();
         try {
@@ -297,6 +324,7 @@ public class B07LiveUiTest {
         openResident(title);
         awaitStatus(R.id.tv_detail_status,"Hoàn tất");
         main(() -> activity.findViewById(R.id.btn_confirm_not_done).performClick());
+        onView(withText("Gửi")).inRoot(isDialog()).perform(click());
         awaitStatus(R.id.tv_detail_status,"Đang xử lý");
         screenshot("06-reopened");
 
@@ -367,6 +395,15 @@ public class B07LiveUiTest {
             await(() -> hasText(activity.getWindow().getDecorView(),"Lỗi mạng"),"Network feedback");
             screenshot("09-network-error");
         } finally { Tasks.await(db.enableNetwork(),20,TimeUnit.SECONDS); }
+        main(() -> {
+            View profileRetry = activity.findViewById(R.id.btn_profile_retry);
+            if (profileRetry.isShown()) profileRetry.performClick();
+        });
+        await(() -> {
+            TextView email = activity.findViewById(R.id.tv_header_resident_email);
+            return !activity.findViewById(R.id.panel_profile_error).isShown()
+                    && config.getProperty("residentEmail").contentEquals(email.getText());
+        }, "Profile retry");
         main(() -> activity.findViewById(R.id.btn_retry).performClick());
         await(() -> activity.findViewById(R.id.layout_loading).getVisibility()!=View.VISIBLE
                 && activity.findViewById(R.id.layout_error).getVisibility()!=View.VISIBLE,"Network retry");
@@ -413,7 +450,7 @@ public class B07LiveUiTest {
         main(() -> activity.findViewById(R.id.btn_manager_back).performClick());
         resumed(ManagerMainActivity.class);
         await(() -> activity.findViewById(R.id.et_manager_search)!=null,"Manager back");
-        main(() -> activity.findViewById(R.id.nav_item_saved).performClick());
+        main(() -> activity.findViewById(R.id.chip_mgr_overdue).performClick());
         await(() -> ((com.google.android.material.chip.Chip) activity.findViewById(R.id.chip_mgr_overdue))
                 .isChecked(),"Overdue navigation");
         main(() -> activity.findViewById(R.id.nav_item_home).performClick());
@@ -518,14 +555,20 @@ public class B07LiveUiTest {
             return list.getChildCount() > 0 && list.getChildAt(0).getGlobalVisibleRect(visible)
                     && visible.height() >= 24;
         }, "Visible B07 row on compact list");
-        main(() -> {
-            View label = activity.findViewById(R.id.tv_nav_home);
-            android.graphics.Rect visible = new android.graphics.Rect();
-            assertTrue(label.getGlobalVisibleRect(visible));
-            assertEquals("Bottom label is clipped", label.getHeight(), visible.height());
-        });
+        assertCompactNavigation(true, R.id.nav_item_home);
         screenshot("18-compact-list");
-        openForm();
+
+        openCompactTab(R.id.nav_item_tracking, R.id.tv_tracking_status);
+        assertCompactNavigation(true, R.id.nav_item_tracking);
+        openCompactTab(R.id.nav_item_pending, R.id.tv_pending_status);
+        assertCompactNavigation(true, R.id.nav_item_pending);
+        checkCompactAccount(ResidentProfileActivity.class, ResidentMainActivity.class);
+        assertCompactNavigation(true, R.id.nav_item_pending);
+
+        openCompactTab(R.id.nav_item_projects, R.id.btn_submit_incident);
+        await(() -> activity.findViewById(R.id.btn_submit_incident).isEnabled(), "Create form ready");
+        assertCompactNavigation(true, R.id.nav_item_projects);
+        focusForScreenshot(R.id.et_incident_title);
         await(() -> activity.findViewById(R.id.et_incident_title).getGlobalVisibleRect(
                 new android.graphics.Rect()), "Visible form field on compact display");
         main(() -> {
@@ -535,22 +578,90 @@ public class B07LiveUiTest {
         });
         await(() -> activity.findViewById(R.id.btn_submit_incident).getGlobalVisibleRect(
                 new android.graphics.Rect()), "Reach submit by scrolling compact form");
+        checkWholeLabel(R.id.btn_submit_incident);
         screenshot("19-compact-form");
         Configuration config = activity.getResources().getConfiguration();
         login("manager", ManagerMainActivity.class);
         main(() -> ((EditText) activity.findViewById(R.id.et_manager_search)).setText("B07 QA"));
         await(() -> activity.findViewById(R.id.rv_manager_incidents).isShown(), "Compact Manager list");
+        assertCompactNavigation(false, R.id.nav_item_home);
+        screenshot("20-compact-manager");
+        openCompactTab(R.id.nav_item_stats, R.id.tv_stats_status);
+        assertCompactNavigation(false, R.id.nav_item_stats);
+        openCompactTab(R.id.nav_item_team, R.id.tv_team_status);
+        assertCompactNavigation(false, R.id.nav_item_team);
+        checkCompactAccount(ManagerProfileActivity.class, ManagerMainActivity.class);
+        assertCompactNavigation(false, R.id.nav_item_team);
+        openCompactTab(R.id.nav_item_home, R.id.et_manager_search);
+        assertCompactNavigation(false, R.id.nav_item_home);
+        android.util.Log.i("B07QA", "PASS compact navigation, list and scrollable form "
+                + config.screenWidthDp + "x" + config.screenHeightDp + "dp fontScale=" + config.fontScale);
+    }
+
+    private void openCompactTab(int tabId, int destinationId) throws Exception {
+        main(() -> assertTrue("Tab click was not handled", activity.findViewById(tabId).performClick()));
+        await(() -> {
+            View destination = activity.findViewById(destinationId);
+            return destination != null && destination.isShown();
+        }, "Compact tab destination " + destinationId);
+    }
+
+    private void checkCompactAccount(Class<?> profile, Class<?> shell) throws Exception {
+        Activity origin = activity;
+        main(() -> assertTrue(activity.findViewById(R.id.nav_item_profile).performClick()));
+        resumed(profile);
+        main(() -> assertTrue(activity.findViewById(R.id.btn_acc_back).performClick()));
+        resumed(shell);
+        assertSame("Account Back must restore the originating screen", origin, activity);
+    }
+
+    private void assertCompactNavigation(boolean resident, int selectedId) {
+        int[][] residentTabs = {
+                {R.id.nav_item_home, R.id.iv_nav_home, R.id.tv_nav_home},
+                {R.id.nav_item_tracking, R.id.iv_nav_tracking, R.id.tv_nav_tracking},
+                {R.id.nav_item_projects, R.id.iv_nav_projects, R.id.tv_nav_projects},
+                {R.id.nav_item_pending, R.id.iv_nav_pending, R.id.tv_nav_pending},
+                {R.id.nav_item_profile, R.id.iv_nav_profile, R.id.tv_nav_profile}
+        };
+        int[][] managerTabs = {
+                {R.id.nav_item_home, R.id.iv_nav_home, R.id.tv_nav_home},
+                {R.id.nav_item_stats, R.id.iv_nav_stats, R.id.tv_nav_stats},
+                {R.id.nav_item_team, R.id.iv_nav_team, R.id.tv_nav_team},
+                {R.id.nav_item_profile, R.id.iv_nav_profile, R.id.tv_nav_profile}
+        };
         main(() -> {
-            for (int id : new int[]{R.id.tv_nav_home, R.id.tv_nav_saved, R.id.tv_nav_profile}) {
-                View label = activity.findViewById(id);
+            boolean large = activity.getResources().getConfiguration().fontScale > 1.3f;
+            int touchTarget = Math.round(48 * activity.getResources().getDisplayMetrics().density);
+            for (int[] ids : resident ? residentTabs : managerTabs) {
+                View tab = activity.findViewById(ids[0]);
+                ImageView icon = activity.findViewById(ids[1]);
+                TextView label = activity.findViewById(ids[2]);
+                String name = activity.getResources().getResourceEntryName(ids[0]);
+                boolean selected = ids[0] == selectedId;
+                assertTrue(name + " must be clickable", tab.isClickable() && tab.isEnabled());
+                assertEquals(name + " selected", selected, tab.isSelected());
+
                 android.graphics.Rect visible = new android.graphics.Rect();
-                assertTrue(label.getGlobalVisibleRect(visible));
-                assertEquals("Manager bottom label is clipped", label.getHeight(), visible.height());
+                assertTrue(name + " must be visible", tab.isShown() && tab.getGlobalVisibleRect(visible));
+                assertTrue(name + " needs a 48dp touch target",
+                        visible.width() >= touchTarget && visible.height() >= touchTarget);
+                assertTrue(name + " icon must be visible", icon.isShown() && icon.getGlobalVisibleRect(visible));
+                assertNotNull(name + " icon drawable", icon.getDrawable());
+                assertEquals(name + " icon width", icon.getWidth(), visible.width());
+                assertEquals(name + " icon height", icon.getHeight(), visible.height());
+
+                boolean showLabel = !large || (!resident && selected);
+                assertEquals(name + " label visibility", showLabel ? View.VISIBLE : View.GONE,
+                        label.getVisibility());
+                if (showLabel) {
+                    assertTrue(name + " needs a visible label", label.isShown() && label.length() > 0);
+                    assertWholeLabel(label);
+                } else {
+                    assertTrue(name + " needs an accessible name without a label",
+                            !android.text.TextUtils.isEmpty(tab.getContentDescription()));
+                }
             }
         });
-        screenshot("20-compact-manager");
-        android.util.Log.i("B07QA", "PASS compact list and scrollable form "
-                + config.screenWidthDp + "x" + config.screenHeightDp + "dp fontScale=" + config.fontScale);
     }
 
     private Uri insertGalleryPhoto() throws Exception {

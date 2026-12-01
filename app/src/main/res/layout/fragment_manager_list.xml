@@ -6,29 +6,24 @@
     android:orientation="vertical"
     android:paddingStart="@dimen/spacing_l"
     android:paddingTop="@dimen/spacing_m"
-    android:paddingEnd="@dimen/spacing_l"
+    android:paddingEnd="10dp"
     android:paddingBottom="@dimen/spacing_s"
     android:background="?android:attr/colorBackground">
 
     <TextView
+        android:id="@+id/tv_manager_list_heading"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/spacing_s"
         android:text="Tiếp nhận và xử lý báo cáo"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="@dimen/text_section_title"
-        android:textStyle="bold"
+        android:textAppearance="@style/TextAppearance.D.CardTitle"
         android:accessibilityHeading="true" />
 
     <!-- Search Input -->
-    <com.google.android.material.card.MaterialCardView
+    <FrameLayout
+        style="@style/Widget.D.Search"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:cardCornerRadius="@dimen/radius_m"
-        app:cardElevation="2dp"
-        app:strokeWidth="1dp"
-        app:strokeColor="?attr/colorOnSurface"
-        app:cardBackgroundColor="?attr/colorSurface">
+        android:layout_height="wrap_content">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -67,7 +62,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Sắp xếp trang đã tải"
                 android:src="@android:drawable/ic_menu_sort_by_size"
-                app:tint="?attr/colorOnSurface" />
+                app:tint="@color/d_ink" />
             <ImageButton
                 android:id="@+id/btn_manager_refresh"
                 android:layout_width="48dp"
@@ -75,13 +70,16 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Làm mới danh sách sự cố"
                 android:src="@android:drawable/ic_popup_sync"
-                app:tint="?attr/colorOnSurface" />
+                app:tint="@color/d_ink" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
 
     <!-- Manager Filter Chips (Includes Overdue Filter) -->
     <HorizontalScrollView
         android:id="@+id/scroll_chip_group"
+        android:fadingEdge="horizontal"
+        android:fadingEdgeLength="32dp"
+        android:requiresFadingEdge="horizontal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_m"
@@ -95,7 +93,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_mgr_all"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
+                style="@style/Widget.App.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
@@ -103,7 +101,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_mgr_overdue"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
+                style="@style/Widget.App.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/filter_overdue"
@@ -112,24 +110,24 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_mgr_pending"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
+                style="@style/Widget.App.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/filter_pending" />
+                android:text="@string/resident_filter_new" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_mgr_processing"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
+                style="@style/Widget.App.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/filter_processing" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_mgr_completed"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
+                style="@style/Widget.App.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/filter_completed" />
+                android:text="@string/resident_filter_done" />
 
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
@@ -151,17 +149,17 @@
         <!-- Loading State -->
         <LinearLayout
             android:id="@+id/layout_manager_loading"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:layout_gravity="top"
             android:gravity="center"
             android:orientation="vertical"
             android:visibility="gone">
 
-            <ProgressBar
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:indeterminateTint="@color/blue_primary" />
+            <com.example.baocaosuco.integration.ui.SkeletonView
+                android:id="@+id/skeleton_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -188,9 +186,9 @@
                 android:padding="8dp"
                 >
                 <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/ic_empty_state"
+                    android:layout_width="96dp"
+                        android:layout_height="96dp"
+                        android:src="@drawable/ill_empty_home"
                     android:contentDescription="@string/empty_incidents" />
                 <TextView
                     android:layout_width="wrap_content"

@@ -19,6 +19,7 @@ import android.widget.Toast;
 import java.util.Collections;
 
 public class ManagerListFragment extends Fragment {
+    private static final String ARG_FILTER = "initial_filter";
     private IncidentListUi.PageLoader pages;
     private IncidentListUi ui;
     private IncidentRepository.PageSource source;
@@ -27,10 +28,26 @@ public class ManagerListFragment extends Fragment {
     private int foregroundSession;
     private boolean refreshing;
 
+    /** A list that opens with one filter chip selected (used by the statistics cards). */
+    public static ManagerListFragment withFilter(int chipId) {
+        ManagerListFragment fragment = new ManagerListFragment();
+        Bundle arguments = new Bundle();
+        arguments.putInt(ARG_FILTER, chipId);
+        fragment.setArguments(arguments);
+        return fragment;
+    }
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle state) {
         View view = inflater.inflate(R.layout.fragment_manager_list, container, false);
+        if (getResources().getConfiguration().screenHeightDp <= 520) {
+            // The Activity already identifies the workspace. Reserve room for search results.
+            view.findViewById(R.id.tv_manager_list_heading).setVisibility(View.GONE);
+            view.setPaddingRelative(view.getPaddingStart(), 0, view.getPaddingEnd(), 0);
+            View list = view.findViewById(R.id.rv_manager_incidents);
+            list.setPaddingRelative(list.getPaddingStart(), list.getPaddingTop(), list.getPaddingEnd(), 0);
+        }
         ui = new IncidentListUi(view, true, this::reload, incident -> {
             Intent intent = new Intent(requireContext(), ManagerDetailActivity.class);
             intent.putExtra("incident_id", incident.getId());
@@ -39,9 +56,12 @@ public class ManagerListFragment extends Fragment {
         source = new FirebaseIncidentRepository().managerPages();
         pages = ui.bindPaging(source);
         view.findViewById(R.id.btn_manager_refresh).setOnClickListener(v -> refreshHead(true));
-        ui.setOnFilterChanged(filter -> ((ManagerMainActivity) requireActivity())
-                .showListNavigation(filter == R.id.chip_mgr_overdue));
-        if (state != null) ui.restoreSortMode(state.getString("manager_sort"));
+        if (state != null) {
+            // The chip group restores the selected chip from the saved view state.
+            ui.restoreSortMode(state.getString("manager_sort"));
+        } else if (getArguments() != null && getArguments().getInt(ARG_FILTER, 0) != 0) {
+            ui.showFilter(getArguments().getInt(ARG_FILTER));
+        }
         return view;
     }
 

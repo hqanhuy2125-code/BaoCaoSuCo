@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App mark holder: brand-2 rounded square, 4dp outline (as in AppIconPink). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/d_brand_2" />
+    <stroke
+        android:width="@dimen/d_border_heavy"
+        android:color="@color/d_outline" />
+    <corners android:radius="28dp" />
+</shape>

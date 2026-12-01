@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark variants of the Hướng D colours: same roles; the outline turns light pink so the poster borders stay visible. -->
+<resources>
+    <color name="d_bg">#1A0F16</color>
+    <color name="d_surface">#2A1822</color>
+    <color name="d_surface_2">#3A2230</color>
+    <color name="d_ink">#FFF1F7</color>
+    <color name="d_muted">#DCC7D2</color>
+    <color name="d_outline">#F4B6D0</color>
+    <color name="d_shadow">#000000</color>
+    <color name="d_brand">#DB2777</color>
+    <color name="d_brand_ink">#FFFFFF</color>
+    <color name="d_brand_2">#8A3560</color>
+    <color name="d_danger">#FFB3BF</color>
+    <color name="d_danger_soft">#5A1C28</color>
+    <color name="d_warn">#FFD98A</color>
+    <color name="d_warn_soft">#4A3508</color>
+    <color name="d_ok">#9FE5B8</color>
+    <color name="d_ok_soft">#12432B</color>
+    <color name="d_info">#BFD0FF</color>
+    <color name="d_info_soft">#1F2E66</color>
+</resources>

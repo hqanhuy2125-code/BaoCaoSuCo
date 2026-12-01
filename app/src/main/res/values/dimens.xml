@@ -17,4 +17,8 @@
     <dimen name="icon_size_l">24dp</dimen>
     <dimen name="icon_size_xl">32dp</dimen>
     <dimen name="touch_target_min">48dp</dimen>
+    <!-- Account screen -->
+    <dimen name="account_avatar_size">88dp</dimen>
+    <dimen name="account_icon_size">24dp</dimen>
+    <dimen name="account_touch_target">48dp</dimen>
 </resources>
