@@ -257,7 +257,7 @@
                         android:layout_width="@dimen/account_icon_size"
                         android:layout_height="@dimen/account_icon_size"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_account_info"
+                        android:src="@drawable/ic_help_circle"
                         app:tint="@color/pink_primary" />
 
                     <TextView

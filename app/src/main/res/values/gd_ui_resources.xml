@@ -52,7 +52,7 @@
     <string name="filter_pending">Chờ tiếp nhận</string>
     <string name="filter_processing">Đang xử lý</string>
     <string name="incident_desc_hint">Mô tả chi tiết sự cố và tình trạng hiện tại</string>
-    <string name="incident_detail_title">Chi Tiết Báo Cáo Sự Cố</string>
+    <string name="incident_detail_title">Chi tiết báo cáo sự cố</string>
     <string name="incident_location_hint">Vị trí cụ thể (VD: Phòng khách, Nhà vệ sinh P.401)</string>
     <string name="incident_title_hint">Tiêu đề sự cố (VD: Hỏng vòi nước, Mất điện)</string>
     <string name="loading_data">Đang tải dữ liệu...</string>
@@ -79,7 +79,7 @@
     <string name="step_completed">3. Đã hoàn thành sửa chữa</string>
     <string name="step_processing">2. Đang tiến hành sửa chữa</string>
     <string name="step_submitted">1. Đã tiếp nhận báo cáo</string>
-    <string name="timeline_title">Tiến Độ Xử Lý</string>
+    <string name="timeline_title">Tiến độ xử lý</string>
     <string name="gd_ui_back">Quay lại</string>
     <string name="gd_ui_toggle_theme">Đổi giao diện sáng hoặc tối</string>
     <string name="gd_ui_camera_report">Chụp ảnh sự cố</string>
