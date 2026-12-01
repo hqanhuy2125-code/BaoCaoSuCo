@@ -235,30 +235,22 @@
                         android:src="@drawable/ic_chevron_right"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_acc_faq"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_l"
-            app:cardCornerRadius="@dimen/radius_l"
-            app:cardElevation="2dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="?attr/colorOnSurface"
-            app:cardBackgroundColor="?attr/colorSurface">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_l">
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:alpha="0.18"
+                    android:background="?attr/colorOnSurface" />
 
                 <LinearLayout
+                    android:id="@+id/row_acc_guide"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
+                    android:minHeight="56dp"
                     android:orientation="horizontal">
 
                     <ImageView
@@ -271,21 +263,22 @@
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_s"
+                        android:layout_marginStart="@dimen/spacing_m"
                         android:layout_weight="1"
-                        android:text="@string/faq_title"
+                        android:text="@string/account_row_guide"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="@dimen/text_section_title"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                        android:textSize="@dimen/text_body" />
 
-                <LinearLayout
-                    android:id="@+id/acc_faq_container"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
     </LinearLayout>
 
     <!-- Workflow -->

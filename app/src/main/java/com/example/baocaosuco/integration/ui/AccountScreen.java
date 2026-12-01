@@ -105,28 +105,24 @@ public final class AccountScreen {
                 v -> openResidentTarget(TARGET_CREATE));
         activity.findViewById(R.id.btn_acc_open_pending).setOnClickListener(
                 v -> openResidentTarget(TARGET_PENDING));
+        activity.findViewById(R.id.row_acc_guide).setOnClickListener(v -> activity.startActivity(
+                new Intent(activity, com.example.baocaosuco.resident.ResidentGuideActivity.class)));
         activity.findViewById(R.id.row_acc_tracking).setOnClickListener(
                 v -> openResidentTarget(TARGET_TRACKING));
         ((TextView) activity.findViewById(R.id.tv_acc_app_title)).setText(R.string.account_section_settings);
         arrangeBody(false);
 
-        LayoutInflater inflater = LayoutInflater.from(activity);
-        LinearLayout faq = activity.findViewById(R.id.acc_faq_container);
-        addFaq(inflater, faq, R.string.faq_q1, activity.getString(R.string.faq_a1,
-                SlaHours.forPriority("URGENT"), SlaHours.forPriority("NORMAL"),
-                SlaHours.forPriority("LOW")));
-        addFaq(inflater, faq, R.string.faq_q2, activity.getString(R.string.faq_a2));
-        addFaq(inflater, faq, R.string.faq_q3, activity.getString(R.string.faq_a3));
-        addFaq(inflater, faq, R.string.faq_q4, activity.getString(R.string.faq_a4));
     }
 
     /** Resident order: overview, report button + shortcuts, settings, about, sign-out, process, FAQ. */
     private void arrangeBody(boolean forManager) {
         int stroke = androidx.core.content.ContextCompat.getColor(activity, R.color.f7_card_stroke);
         for (int id : new int[]{R.id.card_acc_overview, R.id.card_acc_rows, R.id.card_acc_appearance,
-                R.id.card_acc_about, R.id.card_acc_workflow, R.id.card_acc_faq}) {
-            ((com.google.android.material.card.MaterialCardView) activity.findViewById(id))
-                    .setStrokeColor(stroke);
+                R.id.card_acc_about, R.id.card_acc_workflow}) {
+            View card = activity.findViewById(id);
+            if (card instanceof com.google.android.material.card.MaterialCardView) {
+                ((com.google.android.material.card.MaterialCardView) card).setStrokeColor(stroke);
+            }
         }
         if (forManager) {
             // Manager: overview, settings, about, sign-out, workflow (no resident-only blocks).
@@ -149,11 +145,10 @@ public final class AccountScreen {
         if (!(overview.getParent() instanceof android.view.ViewGroup)) return;
         android.view.ViewGroup root = (android.view.ViewGroup) overview.getParent();
         View extras = activity.findViewById(R.id.acc_resident_extras);
-        View faq = activity.findViewById(R.id.card_acc_faq);
-        ((android.view.ViewGroup) faq.getParent()).removeView(faq);
+        // The process, the time limits and the FAQ moved to their own screen (row "Hướng dẫn").
+        activity.findViewById(R.id.card_acc_workflow).setVisibility(View.GONE);
         View[] order = {overview, extras, activity.findViewById(R.id.card_acc_appearance),
-                activity.findViewById(R.id.card_acc_about), activity.findViewById(R.id.btn_acc_logout),
-                activity.findViewById(R.id.card_acc_workflow), faq};
+                activity.findViewById(R.id.card_acc_about), activity.findViewById(R.id.btn_acc_logout)};
         for (View view : order) root.removeView(view);
         for (View view : order) root.addView(view);
         android.view.ViewGroup.LayoutParams params = order[4].getLayoutParams();
@@ -174,25 +169,6 @@ public final class AccountScreen {
         logout.setIconTint(android.content.res.ColorStateList.valueOf(red));
         logout.setStrokeColor(android.content.res.ColorStateList.valueOf(red));
         logout.setStrokeWidth(Math.round(2 * activity.getResources().getDisplayMetrics().density));
-    }
-
-    private void addFaq(LayoutInflater inflater, LinearLayout parent, int questionRes, String answer) {
-        View item = inflater.inflate(R.layout.item_account_faq, parent, false);
-        View row = item.findViewById(R.id.faq_question_row);
-        TextView question = item.findViewById(R.id.tv_faq_question);
-        TextView body = item.findViewById(R.id.tv_faq_answer);
-        View chevron = item.findViewById(R.id.iv_faq_chevron);
-        question.setText(questionRes);
-        body.setText(answer);
-        androidx.core.view.ViewCompat.setStateDescription(row, activity.getString(R.string.faq_collapsed));
-        row.setOnClickListener(v -> {
-            boolean open = body.getVisibility() != View.VISIBLE;
-            body.setVisibility(open ? View.VISIBLE : View.GONE);
-            chevron.setRotation(open ? 180f : 0f);
-            androidx.core.view.ViewCompat.setStateDescription(row, activity.getString(
-                    open ? R.string.faq_expanded : R.string.faq_collapsed));
-        });
-        parent.addView(item);
     }
 
     /** Brings the running resident screen back and asks it for a tab or the report form. */

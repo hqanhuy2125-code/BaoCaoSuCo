@@ -226,4 +226,6 @@
     <string name="form_priority_sla">Xử lý trong %1$d giờ</string>
     <string name="resident_confirm_hint">Sự cố đã được báo hoàn tất. Hãy kiểm tra lại rồi chọn một trong hai.</string>
     <string name="profile_load_error">Chưa tải được thông tin tài khoản. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="account_row_guide">Hướng dẫn &amp; câu hỏi thường gặp</string>
+    <string name="guide_title">Hướng dẫn &amp; câu hỏi thường gặp</string>
 </resources>
