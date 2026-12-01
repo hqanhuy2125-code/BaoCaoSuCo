@@ -61,14 +61,18 @@
                 android:contentDescription="@string/nav_incidents" />
 
             <TextView
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/tv_nav_home"
                 android:gravity="center"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
                 android:text="@string/nav_incidents"
                 android:textColor="@color/f7_nav_active"
-                android:textSize="@dimen/text_nav_label"
                 android:textStyle="bold" />
 
             <!-- Active Dot Indicator -->
@@ -105,14 +109,18 @@
                 android:contentDescription="@string/nav_statistics" />
 
             <TextView
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/tv_nav_stats"
                 android:gravity="center"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
                 android:text="@string/nav_statistics"
-                android:textColor="@color/f7_nav"
-                android:textSize="@dimen/text_nav_label" />
+                android:textColor="@color/f7_nav" />
 
             <View
                 android:id="@+id/dot_nav_stats"
@@ -147,15 +155,18 @@
                 android:contentDescription="@string/nav_team" />
 
             <TextView
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/tv_nav_team"
                 android:gravity="center"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
-                android:maxLines="1"
                 android:text="@string/nav_team"
-                android:textColor="@color/f7_nav"
-                android:textSize="@dimen/text_nav_label" />
+                android:textColor="@color/f7_nav" />
 
             <View
                 android:id="@+id/dot_nav_team"
@@ -190,14 +201,18 @@
                 android:contentDescription="@string/nav_profile" />
 
             <TextView
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/tv_nav_profile"
                 android:gravity="center"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
                 android:text="@string/nav_profile"
-                android:textColor="@color/f7_nav"
-                android:textSize="@dimen/text_nav_label" />
+                android:textColor="@color/f7_nav" />
 
             <View
                 android:id="@+id/dot_nav_profile"

@@ -15,9 +15,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/spacing_s"
         android:text="Tiếp nhận và xử lý báo cáo"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="@dimen/text_section_title"
-        android:textStyle="bold"
+        android:textAppearance="@style/TextAppearance.D.CardTitle"
         android:accessibilityHeading="true" />
 
     <!-- Search Input -->
