@@ -349,10 +349,14 @@ public class ResidentMainActivity extends AppCompatActivity {
             if (holder.getContentDescription() == null || holder.getContentDescription().length() == 0) {
                 holder.setContentDescription(label.getText());
             }
-            // The raised Báo cáo button never carries a label at large text: that keeps the bar the
-            // same height on every tab (its content description still names it).
-            boolean raised = item[0] == R.id.nav_item_projects;
-            label.setVisibility(large && (raised || item[2] != tab) ? View.GONE : View.VISIBLE);
+            // Large text: icons only (the pill marks the selected tab, content descriptions name them),
+            // so no label is clipped and the bar keeps one height.
+            label.setVisibility(large ? View.GONE : View.VISIBLE);
+            // Icon only: centre it in the pill instead of leaving it on the label line.
+            if (holder instanceof android.widget.LinearLayout) {
+                ((android.widget.LinearLayout) holder).setGravity(large
+                        ? android.view.Gravity.CENTER : android.view.Gravity.CENTER_HORIZONTAL | android.view.Gravity.BOTTOM);
+            }
         }
     }
 

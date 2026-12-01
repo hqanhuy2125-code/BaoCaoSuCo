@@ -27,7 +27,7 @@
         android:id="@+id/custom_bottom_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="@dimen/nav_bar_height"
+        android:minHeight="84dp"
         android:background="@drawable/bg_floating_nav_bar"
         android:elevation="0dp"
         android:gravity="center_vertical"
