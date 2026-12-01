@@ -109,8 +109,11 @@ public class IncidentAdapter extends RecyclerView.Adapter<IncidentAdapter.ViewHo
                 tvOverdueBadge.setVisibility(View.GONE);
             }
 
-            // The full deadline is on the detail screen; the card shows the sent time only.
-            tvTimestamp.setText(IncidentUiText.time(item.getCreatedAtMillis()));
+            if (isManager) {
+                tvTimestamp.setText("Hạn xử lý: " + IncidentUiText.time(item.getDueAtMillis()));
+            } else {
+                tvTimestamp.setText("Đã gửi: " + IncidentUiText.time(item.getCreatedAtMillis()));
+            }
 
             String handler = item.getAssignedTo();
             boolean hasHandler = handler != null && !handler.trim().isEmpty();

@@ -63,6 +63,14 @@
             </LinearLayout>
         </LinearLayout>
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_s"
+            android:text="Báo cáo của tôi"
+            android:textAppearance="@style/TextAppearance.D.CardTitle"
+            android:accessibilityHeading="true" />
+
         <!-- Search Bar -->
         <FrameLayout
             style="@style/Widget.D.Search"

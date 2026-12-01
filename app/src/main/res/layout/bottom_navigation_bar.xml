@@ -145,8 +145,8 @@
 
             <LinearLayout
                 android:id="@+id/btn_camera_fab"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/bg_camera_fab"
                 android:importantForAccessibility="noHideDescendants"
                 android:clickable="false"
@@ -156,8 +156,8 @@
 
                 <ImageView
                     android:id="@+id/iv_nav_projects"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:src="@drawable/ic_camera"
                     app:tint="@color/white"
                     android:clickable="false"
@@ -168,9 +168,17 @@
             <TextView
                 android:id="@+id/tv_nav_projects"
                 android:gravity="center"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:visibility="gone" />
+                android:layout_marginTop="@dimen/spacing_2xs"
+                app:autoSizeMaxTextSize="10.5sp"
+                app:autoSizeMinTextSize="10sp"
+                app:autoSizeStepGranularity="0.5sp"
+                app:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:text="@string/nav_create"
+                android:textColor="@color/d_ink"
+                android:textStyle="bold" />
 
             <View
                 android:id="@+id/dot_nav_projects"

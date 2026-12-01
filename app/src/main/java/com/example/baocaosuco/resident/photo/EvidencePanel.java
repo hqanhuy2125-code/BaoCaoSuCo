@@ -25,6 +25,16 @@ public final class EvidencePanel {
     private String uid;
     private int generation;
     private boolean busy;
+    private boolean empty;
+    private boolean foreground;
+    private int refreshesLeft;
+    private String displayedPhoto;
+    private final Runnable refreshEmpty = () -> {
+        if (foreground && empty && !busy && refreshesLeft > 0) {
+            refreshesLeft--;
+            load();
+        }
+    };
 
     public EvidencePanel(View panel) {
         this.panel = panel;
@@ -42,13 +52,26 @@ public final class EvidencePanel {
     public void showIncident(String id) {
         String active = currentUid();
         if (active == null) { hide(); return; }
-        if (id.equals(incident) && active.equals(uid)) return;
+        if (id.equals(incident) && active.equals(uid)) {
+            if (empty) load();
+            return;
+        }
         hide();
         uid = active;
         incident = id;
+        refreshesLeft = 4;
         client = new SupabaseEvidenceClient(panel.getContext(), auth);
         panel.setVisibility(View.VISIBLE);
         load();
+    }
+
+    public void setForeground(boolean foreground) {
+        this.foreground = foreground;
+        panel.removeCallbacks(refreshEmpty);
+        if (foreground && empty) {
+            refreshesLeft = 4;
+            load();
+        }
     }
 
     private boolean active(int request) {
@@ -62,9 +85,8 @@ public final class EvidencePanel {
 
     private void load() {
         if (client == null || busy) return;
+        panel.removeCallbacks(refreshEmpty);
         busy = true;
-        items.removeAllViews();
-        clearPreview();
         retry.setVisibility(View.GONE);
         message.setText("Đang tải danh sách ảnh…");
         int request = ++generation;
@@ -72,7 +94,16 @@ public final class EvidencePanel {
             @Override public void onSuccess(List<SupabaseEvidenceClient.Evidence> photos) {
                 if (!active(request)) return;
                 busy = false;
-                message.setText(photos.isEmpty() ? "Chưa có ảnh bằng chứng." : "");
+                empty = photos.isEmpty();
+                items.removeAllViews();
+                if (displayedPhoto != null && photos.stream().noneMatch(photo -> photo.getId().equals(displayedPhoto))) {
+                    clearPreview();
+                }
+                message.setText(empty ? "Chưa có ảnh bằng chứng." : "");
+                retry.setVisibility(View.VISIBLE);
+                if (empty && foreground && refreshesLeft > 0) {
+                    panel.postDelayed(refreshEmpty, 15_000);
+                }
                 for (SupabaseEvidenceClient.Evidence photo : photos) {
                     MaterialButton button = new MaterialButton(panel.getContext(), null,
                             com.google.android.material.R.attr.materialButtonOutlinedStyle);
@@ -108,7 +139,9 @@ public final class EvidencePanel {
                 }
                 preview.setContentDescription(title);
                 preview.setVisibility(View.VISIBLE);
+                displayedPhoto = photo.getId();
                 message.setText(title);
+                retry.setVisibility(View.VISIBLE);
             }
 
             @Override public void onError(SupabaseEvidenceClient.Error error) {
@@ -120,11 +153,18 @@ public final class EvidencePanel {
     private void showError(int request, SupabaseEvidenceClient.Error error) {
         if (!active(request)) return;
         busy = false;
+        if (error == SupabaseEvidenceClient.Error.AUTH_REQUIRED
+                || error == SupabaseEvidenceClient.Error.PERMISSION_DENIED
+                || error == SupabaseEvidenceClient.Error.NOT_FOUND) {
+            items.removeAllViews();
+            clearPreview();
+        }
         message.setText(EvidenceUiText.error(error));
         retry.setVisibility(EvidenceUiText.canRetry(error) ? View.VISIBLE : View.GONE);
     }
 
     private void clearPreview() {
+        displayedPhoto = null;
         preview.setImageDrawable(null);
         preview.setVisibility(View.GONE);
         if (client != null) client.clearDownloaded();
@@ -132,7 +172,9 @@ public final class EvidencePanel {
 
     public void hide() {
         generation++;
+        panel.removeCallbacks(refreshEmpty);
         busy = false;
+        empty = false;
         uid = null;
         incident = null;
         items.removeAllViews();

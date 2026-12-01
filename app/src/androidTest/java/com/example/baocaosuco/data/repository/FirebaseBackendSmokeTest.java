@@ -2,11 +2,17 @@ package com.example.baocaosuco.data.repository;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.ContentValues;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Looper;
+import android.os.Build;
 import android.os.SystemClock;
+import android.provider.MediaStore;
 import android.security.NetworkSecurityPolicy;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.TextView;
 
 import androidx.test.core.app.ActivityScenario;
@@ -51,12 +57,14 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -189,7 +197,11 @@ public class FirebaseBackendSmokeTest {
     }
 
     private static void awaitUi(Class<? extends Activity> screen, Predicate<Activity> action) {
-        long deadline = SystemClock.elapsedRealtime() + 15000;
+        awaitUi(screen, action, 15_000);
+    }
+
+    private static void awaitUi(Class<? extends Activity> screen, Predicate<Activity> action, long timeoutMillis) {
+        long deadline = SystemClock.elapsedRealtime() + timeoutMillis;
         AtomicInteger matched = new AtomicInteger();
         while (SystemClock.elapsedRealtime() < deadline) {
             InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
@@ -240,6 +252,7 @@ public class FirebaseBackendSmokeTest {
     }
 
     private void screenshot(String name) throws Exception {
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
         Bitmap bitmap = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
         assertNotNull("Unable to capture API 37 evidence", bitmap);
         File file = new File(context.getCacheDir(), name + ".png");
@@ -326,6 +339,197 @@ public class FirebaseBackendSmokeTest {
             defaultAuth.signOut();
             if (pending.isFile()) assertTrue("Local fixture cleanup", pending.delete());
         }
+    }
+
+    @Test public void managerReceivesNewReportWithoutReopeningList() throws Exception {
+        assumeTrue("Local synthetic fixture only", emulator);
+        FirebaseAuth auth = connectDefaultEmulator();
+        Session resident = session("resident");
+        login(resident, "RESIDENT");
+        String title = "Incoming photo audit " + UUID.randomUUID().toString().substring(0, 8);
+        try (ActivityScenario<LoginActivity> ignored = ActivityScenario.launch(LoginActivity.class)) {
+            awaitUi(LoginActivity.class, login -> {
+                ((TextView) login.findViewById(R.id.et_email)).setText(required("managerEmail"));
+                ((TextView) login.findViewById(R.id.et_password)).setText(required("managerPassword"));
+                return tap(login, R.id.btn_action);
+            });
+            AtomicReference<Activity> foreground = new AtomicReference<>();
+            awaitUi(ManagerMainActivity.class, manager -> {
+                if (!visibleText(manager.getWindow().getDecorView(), "Đã hết kết quả")) return false;
+                foreground.set(manager);
+                ((TextView) manager.findViewById(R.id.et_manager_search)).setText(title);
+                return true;
+            });
+            boolean auditBaseline = auditBaseline();
+            String id = UUID.randomUUID().toString();
+            NewIncidentInput input = new NewIncidentInput(title, "Local synthetic report", "Local QA", "URGENT");
+            assertEquals(id, FirebaseBackendSmokeTest.<IncidentSnapshot>repoCall(
+                    cb -> resident.repo.resident().create(input, id, cb)).getId());
+            Predicate<Activity> seesNewReport = manager -> manager == foreground.get()
+                    && visibleText(manager.findViewById(R.id.rv_manager_incidents), title);
+            if (auditBaseline) {
+                assertThrows("Baseline should keep the old list while foregrounded", AssertionError.class,
+                        () -> awaitUi(ManagerMainActivity.class, seesNewReport, 18_000));
+                screenshot("baseline-manager");
+                android.util.Log.i("PhotoRepairQA", "Reproduced stale manager list incident=" + id);
+                return;
+            }
+            awaitUi(ManagerMainActivity.class, seesNewReport, 30_000);
+            screenshot("photo-repair-manager-incoming");
+            android.util.Log.i("PhotoRepairQA", "Manager received local incident=" + id);
+        } finally {
+            auth.signOut();
+        }
+    }
+
+    @Test public void galleryReportIsSavedAndPendingPhotoSurvivesReopening() throws Exception {
+        verifyPendingPhoto(false);
+    }
+
+    @Test public void cameraReportIsSavedAndPendingPhotoSurvivesReopening() throws Exception {
+        verifyPendingPhoto(true);
+    }
+
+    private void verifyPendingPhoto(boolean camera) throws Exception {
+        assumeTrue("Local synthetic fixture only", emulator);
+        assumeTrue("Modern picker test uses MediaStore relative paths", Build.VERSION.SDK_INT >= 29);
+        assertEquals("disabled", context.getString(R.string.evidence_environment));
+        FirebaseAuth auth = connectDefaultEmulator();
+        String source = camera ? "camera" : "gallery";
+        boolean auditBaseline = auditBaseline();
+        Uri media = camera ? null : insertSyntheticGalleryPhoto();
+        String title = "Photo audit " + source + " " + UUID.randomUUID().toString().substring(0, 8);
+        try {
+            task(auth.signInWithEmailAndPassword(required("residentEmail"), required("residentPassword")));
+            if (!auth.getCurrentUser().isEmailVerified()) {
+                task(auth.getCurrentUser().sendEmailVerification());
+                task(auth.applyActionCode(awaitVerificationCode(required("residentEmail"), null)));
+                task(auth.getCurrentUser().reload());
+            }
+            try (ActivityScenario<ResidentMainActivity> screen = ActivityScenario.launch(ResidentMainActivity.class)) {
+                awaitUi(ResidentMainActivity.class, page -> tap(page, R.id.nav_item_projects));
+                awaitUi(ResidentMainActivity.class, page -> {
+                    if (!enabled(page, camera ? R.id.photo_capture : R.id.photo_gallery)) return false;
+                    ((TextView) page.findViewById(R.id.et_incident_title)).setText(title);
+                    ((TextView) page.findViewById(R.id.et_incident_location)).setText("Local QA");
+                    ((TextView) page.findViewById(R.id.et_incident_desc)).setText("Synthetic attachment");
+                    return tap(page, camera ? R.id.photo_capture : R.id.photo_gallery);
+                });
+                if (camera) {
+                    clickPicker("take photo", "take picture", "shutter", "capture");
+                    clickPicker("done", "use photo", "ok", "confirm");
+                } else {
+                    clickPicker("photo taken", "b07-qa", "photo-audit");
+                    clickPicker("done", "add");
+                }
+                awaitUi(ResidentMainActivity.class, page -> isVisible(page, R.id.iv_captured_photo)
+                        && enabled(page, R.id.btn_submit_incident));
+                screenshot((auditBaseline ? "baseline" : "photo-repair") + "-resident-" + source + "-preview");
+                awaitUi(ResidentMainActivity.class, page -> tap(page, R.id.btn_submit_incident));
+                awaitUi(ResidentMainActivity.class, page -> visibleText(
+                        page.findViewById(R.id.incident_form_message),
+                        auditBaseline ? "Ảnh chia sẻ chưa được cấu hình" : "Chưa xác nhận ảnh"));
+                awaitUi(ResidentMainActivity.class, page -> tap(page, R.id.nav_item_home));
+                awaitUi(ResidentMainActivity.class, page -> page.findViewById(R.id.et_search) != null);
+                screenshot((auditBaseline ? "baseline" : "photo-repair") + "-resident-home-" + source);
+                awaitUi(ResidentMainActivity.class, page -> tap(page, R.id.nav_item_projects));
+                if (auditBaseline) {
+                    awaitUi(ResidentMainActivity.class, page -> enabled(page, R.id.btn_submit_incident)
+                            && !visibleText(page.findViewById(R.id.btn_submit_incident), "Thử gửi lại ảnh")
+                            && !isVisible(page, R.id.iv_captured_photo));
+                    List<IncidentSnapshot> records = repoCall(new FirebaseIncidentRepository().resident()::listMine);
+                    assertEquals(1, records.stream().filter(row -> title.equals(row.getTitle())).count());
+                    screenshot("baseline-resident-" + source + "-retry-lost");
+                    android.util.Log.i("PhotoRepairQA", "Reproduced pending photo loss after leaving saved report");
+                    return;
+                }
+                awaitUi(ResidentMainActivity.class, page -> visibleText(
+                        page.findViewById(R.id.btn_submit_incident), "Thử gửi lại ảnh"));
+                screen.recreate();
+                awaitUi(ResidentMainActivity.class, page -> tap(page, R.id.btn_submit_incident));
+                awaitUi(ResidentMainActivity.class, page -> visibleText(
+                        page.findViewById(R.id.incident_form_message), "Chưa xác nhận ảnh"));
+                screenshot("photo-repair-resident-" + source + "-pending");
+
+                List<IncidentSnapshot> records = repoCall(new FirebaseIncidentRepository().resident()::listMine);
+                IncidentSnapshot incident = records.stream().filter(row -> title.equals(row.getTitle()))
+                        .findFirst().orElseThrow(() -> new AssertionError("Missing persisted report"));
+                assertEquals(1, records.stream().filter(row -> title.equals(row.getTitle())).count());
+                File pending = new File(new File(context.getNoBackupFilesDir(),
+                        "reported-photo-" + Uri.encode(auth.getCurrentUser().getUid())), incident.getId() + ".jpg");
+                assertTrue("Prepared photo was not retained in private durable storage", pending.isFile());
+                Bitmap prepared = android.graphics.BitmapFactory.decodeFile(pending.getAbsolutePath());
+                assertNotNull("Prepared file does not decode as an image", prepared);
+                prepared.recycle();
+                assertEquals(1, FirebaseBackendSmokeTest.<List<IncidentHistorySnapshot>>repoCall(
+                        cb -> new FirebaseIncidentRepository().resident().historyMine(incident.getId(), cb)).size());
+                android.util.Log.i("PhotoRepairQA", source + " saved local incident=" + incident.getId()
+                        + " pendingBytes=" + pending.length());
+            }
+        } finally {
+            auth.signOut();
+            if (media != null) context.getContentResolver().delete(media, null, null);
+        }
+    }
+
+    private static boolean auditBaseline() {
+        return "yes".equals(InstrumentationRegistry.getArguments().getString("photoAuditBaseline"));
+    }
+
+    private Uri insertSyntheticGalleryPhoto() throws Exception {
+        ContentValues fields = new ContentValues();
+        fields.put(MediaStore.Images.Media.DISPLAY_NAME, "photo-audit-" + UUID.randomUUID() + ".png");
+        fields.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+        fields.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/BaoCaoSuCo-QA");
+        Uri media = context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, fields);
+        assertNotNull(media);
+        Bitmap bitmap = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(android.graphics.Color.rgb(35, 126, 174));
+        try (OutputStream target = context.getContentResolver().openOutputStream(media)) {
+            assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, target));
+        } finally {
+            bitmap.recycle();
+        }
+        return media;
+    }
+
+    private void clickPicker(String... labels) {
+        long deadline = SystemClock.elapsedRealtime() + 12_000;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            AccessibilityNodeInfo root = InstrumentationRegistry.getInstrumentation().getUiAutomation().getRootInActiveWindow();
+            if (root != null && !context.getPackageName().contentEquals(root.getPackageName())
+                    && clickPickerNode(root, labels)) return;
+            SystemClock.sleep(100);
+        }
+        fail("Did not find requested system picker control: " + labels[0]);
+    }
+
+    private static boolean clickPickerNode(AccessibilityNodeInfo node, String[] labels) {
+        String text = (node.getText() + " " + node.getContentDescription()).toLowerCase(Locale.ROOT);
+        for (String label : labels) {
+            if (!text.contains(label)) continue;
+            for (int depth = 0; node != null && depth < 3; depth++, node = node.getParent()) {
+                if (node.isClickable() && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
+            }
+            return false;
+        }
+        for (int index = 0; index < node.getChildCount(); index++) {
+            AccessibilityNodeInfo child = node.getChild(index);
+            if (child != null && clickPickerNode(child, labels)) return true;
+        }
+        return false;
+    }
+
+    private static boolean visibleText(View view, String text) {
+        if (view == null || !view.isShown()) return false;
+        if (view instanceof TextView && ((TextView) view).getText().toString().contains(text)) return true;
+        if (view instanceof ViewGroup) {
+            ViewGroup children = (ViewGroup) view;
+            for (int index = 0; index < children.getChildCount(); index++) {
+                if (visibleText(children.getChildAt(index), text)) return true;
+            }
+        }
+        return false;
     }
 
     @Test public void cursorPagesAndManagerLookupBeyondFirstFifty() throws Exception {

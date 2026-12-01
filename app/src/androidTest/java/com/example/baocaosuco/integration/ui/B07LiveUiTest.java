@@ -225,24 +225,23 @@ public class B07LiveUiTest {
             clickExternal("Photo picker Done", "done", "add");
             resumed(ResidentMainActivity.class);
             await(this::previewShown, "Actual prepared JPEG");
-            // Exercise the post-persistence callback with an existing read-only QA fixture.
-            // No click on the initial submit action and no new Firestore write.
+            // An existing report cannot stand in for acknowledgement of the active submission.
             main(() -> {
                 androidx.fragment.app.Fragment host = ((ResidentMainActivity) activity)
                         .getSupportFragmentManager().findFragmentById(R.id.fragment_container);
                 ((com.example.baocaosuco.resident.CreateIncidentFragment) host).onSaved(existing);
             });
-            await(() -> hasText(activity.getWindow().getDecorView(), "Báo cáo đã lưu. Ảnh chia sẻ chưa được cấu hình"),
-                    "Persisted report is distinct from unavailable evidence");
-            main(() -> assertFalse(activity.findViewById(R.id.btn_submit_incident).isEnabled()));
+            main(() -> {
+                assertFalse(hasText(activity.getWindow().getDecorView(), "Báo cáo đã lưu"));
+                assertTrue(activity.findViewById(R.id.btn_submit_incident).isEnabled());
+            });
             focusForScreenshot(R.id.incident_form_message);
-            screenshot("final01-03-report-saved-photo-unavailable");
+            screenshot("final01-03-existing-report-callback-ignored");
             Activity original = activity;
             main(original::recreate);
             resumedNew(ResidentMainActivity.class, original);
-            await(() -> hasText(activity.getWindow().getDecorView(), "Báo cáo đã lưu. Ảnh chia sẻ chưa được cấu hình"),
-                    "Saved incident state restored without enabling re-create");
-            main(() -> assertFalse(activity.findViewById(R.id.btn_submit_incident).isEnabled()));
+            await(this::previewShown, "Unsubmitted preview restored");
+            main(() -> assertFalse(hasText(activity.getWindow().getDecorView(), "Báo cáo đã lưu")));
         } finally {
             inst.getTargetContext().getContentResolver().delete(media, null, null);
         }

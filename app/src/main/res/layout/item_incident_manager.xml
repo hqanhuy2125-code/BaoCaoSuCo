@@ -54,7 +54,7 @@
                 android:id="@+id/tv_timestamp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textAppearance="@style/TextAppearance.D.Meta" />
 
             <!-- Tags wrap onto a second line on narrow screens or large text -->

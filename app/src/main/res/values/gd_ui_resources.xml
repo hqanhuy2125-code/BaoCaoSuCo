@@ -59,7 +59,7 @@
     <string name="logout">Đăng xuất</string>
     <string name="manager_title">Bảng quản lý sự cố</string>
     <string name="manager_welcome">Xin chào Quản lý,</string>
-    <string name="nav_create">Báo Sự Cố</string>
+    <string name="nav_create">Báo cáo</string>
     <string name="nav_dashboard">Thống Kê</string>
     <string name="nav_explore">Khám phá</string>
     <string name="nav_home">Trang chủ</string>
